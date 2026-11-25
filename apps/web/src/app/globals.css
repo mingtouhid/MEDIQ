@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   MEDIQ design tokens. Calm neutral base, one teal accent, and a fixed set of
+   clinical-information colours. Status is never carried by colour alone: every
+   status component also renders an icon and a text label.
+   --------------------------------------------------------------------------- */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --border: #e2e5ea;
+  --border-strong: #c9ced6;
+  --text: #14181f;
+  --text-muted: #5b6472;
+  --accent: #0d7c7a;
+  --accent-strong: #0a6563;
+  --accent-soft: #e3f3f2;
+  --on-accent: #ffffff;
+  --focus: #2563eb;
+
+  /* Clinical information sources (see components/ui/finding-state.tsx) */
+  --st-present: #0f6b3a;      --st-present-bg: #e6f4ec;
+  --st-absent: #374151;       --st-absent-bg: #eef0f3;
+  --st-unknown: #8a5a00;      --st-unknown-bg: #fdf3dc;
+  --st-not-assessed: #6b7280; --st-not-assessed-bg: transparent;
+  --st-contradictory: #b42318;--st-contradictory-bg: #fdecea;
+  --st-ai: #5b3cc4;           --st-ai-bg: #efebfc;
+  --st-confirmed: #0a6563;    --st-confirmed-bg: #e3f3f2;
+  --st-source: #1e5aa8;       --st-source-bg: #e7f0fb;
+
+  --danger: #b42318;
+  --warning: #8a5a00;
+  --nav-h: 64px;
+}
+
+.dark {
+  --bg: #0d1015;
+  --surface: #151a21;
+  --surface-2: #1c222b;
+  --border: #262d38;
+  --border-strong: #3a4352;
+  --text: #e8ebf0;
+  --text-muted: #9aa4b2;
+  --accent: #3cc2bd;
+  --accent-strong: #5fd3ce;
+  --accent-soft: #123332;
+  --on-accent: #06201f;
+  --focus: #7aa7ff;
+
+  --st-present: #5fd18f;      --st-present-bg: #12291c;
+  --st-absent: #c3cad4;       --st-absent-bg: #20262f;
+  --st-unknown: #f2c160;      --st-unknown-bg: #2e2412;
+  --st-not-assessed: #9aa4b2; --st-not-assessed-bg: transparent;
+  --st-contradictory: #ff8a80;--st-contradictory-bg: #3a1714;
+  --st-ai: #b8a5ff;           --st-ai-bg: #231b3d;
+  --st-confirmed: #3cc2bd;    --st-confirmed-bg: #123332;
+  --st-source: #8ab8ff;       --st-source-bg: #152538;
+
+  --danger: #ff8a80;
+  --warning: #f2c160;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --breakpoint-3xl: 1680px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Visible focus for keyboard users everywhere. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Safe areas for installed PWAs on notched phones. */
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.mb-bottom-nav { margin-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

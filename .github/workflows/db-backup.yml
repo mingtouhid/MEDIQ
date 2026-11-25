@@ -1,0 +1,55 @@
+name: Nightly database backup
+
+# The Supabase Free plan has no automatic backups. This job takes a nightly
+# logical backup (pg_dump) and stores it as a private workflow artifact for 7 days.
+# It also counts as activity, which helps keep a free project from pausing.
+#
+# Setup: repo Settings -> Secrets and variables -> Actions -> New secret
+#   SUPABASE_DB_URL = the "Session pooler" connection string from
+#   Supabase dashboard -> Connect (includes your database password).
+# Only use test or synthetic data while on the Free plan.
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secret
+        id: check
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB" ]; then echo "SUPABASE_DB_URL is not set; skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install PostgreSQL 17 client
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump schema and data
+        if: steps.check.outputs.skip != 'true'
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          STAMP=$(date -u +%Y%m%dT%H%MZ)
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" --no-owner --no-privileges \
+            --schema=public --schema=private --format=custom --file="backup/mediq-$STAMP.dump"
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" --data-only --schema=auth --table=auth.users \
+            --format=custom --file="backup/auth-users-$STAMP.dump"
+          ls -lh backup
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.skip != 'true'
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 7

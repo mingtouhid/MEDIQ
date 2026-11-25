@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+
+# Generated service worker (built by `serwist build`)
+apps/web/public/sw.js
+apps/web/public/sw.js.map
+apps/web/public/swe-worker-*.js
+
+# env and secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# misc
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+backups/
+*.log

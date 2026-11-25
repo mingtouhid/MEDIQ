@@ -1,0 +1,16 @@
+# Roadmap
+
+| Milestone | Weeks | Scope | Gate |
+| --- | --- | --- | --- |
+| M1 Foundation (v0.1) | 1–4 | Auth, roles, RLS, responsive PWA shell, audit, workspace notes, CI | RLS suite 100%, axe clean at 4 widths |
+| M2 ICD + knowledge (v0.2) | 5–9 | WHO ICD-API + ECT, topic library, editorial workflow | ICD test set ≥ 98% |
+| M3 Clinical AI (v0.3) | 10–16 | Case intake, findings states, AI gateway, citations, pathways, drafts | Specialist evaluation, zero critical failures |
+| M4 Tools + learning (v0.5) | 17–21 | MSE, scales, calculators, drugs, MCQ, viva, revision | Scoring tests 100% |
+| M5 Hardening + pilot (v1.0) | 22–26 | Security, load, accessibility, pilot | Release gate |
+
+## M1 remaining
+- [ ] Connect a Supabase project and run sign-up → onboarding → notes end to end
+- [ ] MFA (TOTP) enrolment and step-up screen for privileged roles
+- [ ] Playwright end-to-end smoke tests in CI
+- [ ] Profile editing and data export/erasure request
+- [ ] Final privacy notice (counsel review)
