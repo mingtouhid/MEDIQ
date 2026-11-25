@@ -15,8 +15,10 @@ export default async function SignInPage({ searchParams }: PageProps<"/auth/sign
       footer={<>New to MEDIQ? <Link className="font-medium text-accent-strong underline-offset-4 hover:underline" href="/auth/sign-up">Create an account</Link></>}
     >
       {!isSupabaseConfigured && (
-        <p className="mb-5 rounded-lg bg-accent-soft p-3 text-sm text-accent-strong">
-          Preview mode: sign-in needs a Supabase project. <Link className="font-medium underline" href="/app">Explore the app shell</Link> instead.
+        <p role="status" className="mb-5 rounded-lg bg-accent-soft p-3 text-sm text-accent-strong">
+          Preview mode: sign-in is off because this deployment has no Supabase settings. Add
+          NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to the hosting environment and redeploy, or{" "}
+          <Link className="font-medium underline" href="/app">explore the app shell</Link>.
         </p>
       )}
       <SignInForm next={safe} disabled={!isSupabaseConfigured} />
