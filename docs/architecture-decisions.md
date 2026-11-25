@@ -37,3 +37,9 @@ Almost every `/app` route is private and per-user, so all are `force-dynamic` wi
 
 ## ADR-013 MFA-gated privileged permissions
 Permissions from `faculty_editor`, `organization_admin` and `platform_admin` count only when the session's JWT has `aal = aal2`. Enforced in `private.has_permission()`, not in the UI.
+
+## ADR-014 Public Supabase settings compiled in as defaults (2026-11-25)
+The Supabase URL and **publishable** key are public by design (they ship to every browser anyway; RLS protects data).
+They are now defaults in `apps/web/src/lib/env.ts`, so a fresh deploy works without configuring the host.
+Hosting variables still override them; `NEXT_PUBLIC_MEDIQ_PREVIEW=1` forces preview mode. The secret / service-role key
+is still never used by the web app. `NEXT_PUBLIC_SITE_URL` falls back to Vercel's `VERCEL_PROJECT_PRODUCTION_URL`.
