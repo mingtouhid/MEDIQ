@@ -12,9 +12,9 @@ Web-first, installable **Progressive Web App** for phones, tablets, laptops and 
 | --- | --- |
 | Responsive app shell (phone bottom bar · tablet rail · laptop/desktop sidebar · wide-desktop context column) | Done, checked at 390, 820, 1366 and 1920 px, light and dark |
 | PWA: manifest, icons, service worker, offline page, update prompt, cache cleared on sign-out | Done, private routes never cached |
-| Supabase Auth: password + email link sign-in, sign-up, onboarding with consents | Built, needs a Supabase project to run end to end |
+| Supabase Auth: password + email link sign-in, sign-up, onboarding with consents | Connected to the live project (Mumbai); first real sign-up pending |
 | Database: roles/permissions, profiles, organisations, consents, audit log, notes, bookmarks | Done, with RLS |
-| RLS isolation suite (35 checks) | Passing locally and in CI |
+| RLS isolation suite (35 checks) | Passing locally and in CI; live project passes the Supabase security advisor |
 | Notes (private workspace) | Built, needs a Supabase project |
 | Admin area (server-gated, MFA-only permissions) | Audit viewer built; MFA enrolment screen still to do |
 | ICD-11, knowledge, clinical case solver, tools, drugs, learning | Later milestones (see docs/roadmap.md) |

@@ -1,5 +1,11 @@
 # Setup: Supabase (free), GitHub and deployment
 
+## Current state (2026-11-25)
+- Supabase project **mediq** (ref `phydxzwsqwfdqevyrwya`), Free plan, region `ap-south-1` (Mumbai), Postgres 17.
+- Migrations applied: `20261125081122_foundation`, `20261125081204_security_advisor_fixes`. Supabase security advisor: no findings.
+- Live checks: anonymous API access refused on every table and RPC; app sign-in reaches Supabase Auth.
+- Still to set in the dashboard: Auth URL configuration and minimum password length (section 1, steps 3–4).
+
 ## 1. Create the Supabase project (Free plan)
 1. supabase.com → New project. Region: **South Asia (Mumbai) `ap-south-1`**. Save the database password in a password manager.
 2. **Project Settings → API Keys**: copy the **Project URL** and the **publishable key** (`sb_publishable_…`).
@@ -8,7 +14,7 @@
    - Site URL: your deployed URL (or `http://localhost:3000` for now)
    - Redirect URLs: add `http://localhost:3000/auth/callback` and `https://YOUR-DOMAIN/auth/callback`
 4. **Authentication → Providers → Email**: keep "Confirm email" ON. Set minimum password length to 10.
-5. **Authentication → Multi-Factor**: enable TOTP (App Authenticator). Admin permissions only work in MFA sessions.
+5. **Multi-Factor**: TOTP (authenticator app) is free and on by default. Admin permissions only work in MFA sessions.
 
 ## 2. Apply the database migrations
 Option A, Supabase CLI (recommended):
