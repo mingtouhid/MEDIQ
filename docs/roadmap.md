@@ -19,6 +19,6 @@
 
 ## M2 started
 - [x] ICD-11 search + entity pages (WHO test server, release 2026-01)
-- [ ] Official WHO API credentials (product owner to register at icd.who.int/icdapi)
+- [x] Official WHO API credentials configured on the host (server-side env); live site uses id.who.int (check: /api/v1/health)
 - [ ] WHO Embedded Coding Tool + coding sessions saved to cases
 - [ ] Knowledge library schema, editorial workflow, first topics
