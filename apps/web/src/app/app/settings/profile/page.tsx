@@ -1,43 +1,36 @@
-import { PageHeader, Card } from "@/components/ui/page-header";
+import { Card } from "@/components/ui/page-header";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { ProfileForm } from "./form";
 
 export const metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const viewer = await getViewer();
   const supabase = await createClient();
-  let profile: Record<string, unknown> | null = null;
+  let profile = { display_name: "Preview user", institution: null as string | null, training_year: null as number | null, interests: [] as string[] };
   if (supabase && viewer?.mode === "signed-in") {
-    const { data } = await supabase.from("profiles").select("display_name, specialty, training_year, institution, preferred_language, interests").eq("id", viewer.id).maybeSingle();
-    profile = data;
+    const { data } = await supabase.from("profiles").select("display_name, institution, training_year, interests").eq("id", viewer.id).maybeSingle();
+    if (data) profile = { display_name: data.display_name ?? viewer.displayName, institution: data.institution, training_year: data.training_year, interests: data.interests ?? [] };
   }
-  const rows: [string, string][] = viewer?.mode === "signed-in"
-    ? [
-        ["Name", String(profile?.display_name ?? viewer.displayName)],
-        ["Email", viewer.email ?? "—"],
-        ["Roles", viewer.roles.join(", ") || "—"],
-        ["Specialty", String(profile?.specialty ?? "psychiatry")],
-        ["Training year", profile?.training_year ? `Year ${profile.training_year}` : "Not given"],
-        ["Institution", String(profile?.institution ?? "Not given")],
-        ["Interests", Array.isArray(profile?.interests) && profile.interests.length ? (profile.interests as string[]).join(", ") : "None chosen"],
-        ["Multi-factor authentication", viewer.aal === "aal2" ? "Active for this session" : "Not active for this session"],
-      ]
-    : [["Mode", "Preview (no account)"]];
+  const signedIn = viewer?.mode === "signed-in";
+  const roles = signedIn ? viewer.roles : [];
 
   return (
-    <>
-      <PageHeader eyebrow="Settings" title="Profile" description="Choosing a role does not verify professional registration." />
-      <Card className="max-w-3xl">
-        <dl className="divide-y divide-border">
-          {rows.map(([k, v]) => (
-            <div key={k} className="grid gap-1 py-3 sm:grid-cols-[200px_1fr] sm:gap-4">
-              <dt className="text-sm text-muted">{k}</dt>
-              <dd className="text-sm font-medium break-words">{v}</dd>
-            </div>
-          ))}
-        </dl>
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <Card>
+        <h2 className="mb-5 text-base font-semibold">Your details</h2>
+        <ProfileForm profile={profile} isResident={roles.includes("resident") || !signedIn} disabled={!signedIn} />
       </Card>
-    </>
+      <Card className="self-start">
+        <h2 className="text-base font-semibold">Account</h2>
+        <dl className="mt-3 space-y-3 text-sm">
+          <div><dt className="text-muted">Email</dt><dd className="font-medium break-all">{signedIn ? viewer.email : "—"}</dd></div>
+          <div><dt className="text-muted">Roles</dt><dd className="font-medium">{roles.length ? roles.map((r) => r.replace("_", " ")).join(", ") : "—"}</dd></div>
+          <div><dt className="text-muted">Specialty</dt><dd className="font-medium">Psychiatry</dd></div>
+        </dl>
+        <p className="mt-4 text-xs text-muted">Choosing a role does not verify professional registration. Editor and admin roles are granted by an administrator.</p>
+      </Card>
+    </div>
   );
 }

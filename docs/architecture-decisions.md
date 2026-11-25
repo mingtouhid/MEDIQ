@@ -43,3 +43,11 @@ The Supabase URL and **publishable** key are public by design (they ship to ever
 They are now defaults in `apps/web/src/lib/env.ts`, so a fresh deploy works without configuring the host.
 Hosting variables still override them; `NEXT_PUBLIC_MEDIQ_PREVIEW=1` forces preview mode. The secret / service-role key
 is still never used by the web app. `NEXT_PUBLIC_SITE_URL` falls back to Vercel's `VERCEL_PROJECT_PRODUCTION_URL`.
+
+## ADR-015 ICD-11 via a server-side client; WHO test server until credentials exist (2026-11-25)
+`apps/web/src/lib/icd/client.ts` calls the WHO ICD-API v2 from the server only. Without `ICD_CLIENT_ID` /
+`ICD_CLIENT_SECRET` it uses WHO's open development server and every ICD screen says so ("Development data").
+With credentials (server-side env on the host, never `NEXT_PUBLIC_`) it uses `id.who.int` with OAuth client
+credentials, token cached until 5 minutes before expiry. Responses are public WHO content, cached for 24 h.
+WHO text is shown unaltered (CC BY-ND 3.0 IGO); only highlight markup is removed. Entity ids are validated
+(digits plus the `/unspecified` or `/other` residual) before any request is made.

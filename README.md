@@ -14,10 +14,12 @@ Web-first, installable **Progressive Web App** for phones, tablets, laptops and 
 | PWA: manifest, icons, service worker, offline page, update prompt, cache cleared on sign-out | Done, private routes never cached |
 | Supabase Auth: password + email link sign-in, sign-up, onboarding with consents | Connected to the live project (Mumbai); first real sign-up pending |
 | Database: roles/permissions, profiles, organisations, consents, audit log, notes, bookmarks | Done, with RLS |
-| RLS isolation suite (35 checks) | Passing locally and in CI; live project passes the Supabase security advisor |
+| RLS isolation suites (35 + 12 checks) | Passing locally and in CI; live project passes the Supabase security advisor |
 | Notes (private workspace) | Built, needs a Supabase project |
-| Admin area (server-gated, MFA-only permissions) | Audit viewer built; MFA enrolment screen still to do |
-| ICD-11, knowledge, clinical case solver, tools, drugs, learning | Later milestones (see docs/roadmap.md) |
+| Admin area (server-gated, MFA-only permissions) | Audit viewer; authenticator-app set-up and code step built |
+| Settings: profile editing, security (authenticator app), privacy & data (download my data, request deletion) | Built |
+| ICD-11 search and diagnosis pages (WHO API, release 2026-01) | Preview on WHO's test server; switches to the official API when keys are added |
+| Knowledge library, clinical case solver, tools, drugs, learning | Later milestones (see docs/roadmap.md) |
 
 Without Supabase keys the app runs in **preview mode**: the whole interface works, sign-in and saving are off, and nothing is stored.
 

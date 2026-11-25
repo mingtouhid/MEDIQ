@@ -8,7 +8,9 @@ export const metadata = { title: "Home" };
 
 const milestoneTone: Record<string, string> = {
   M1: "bg-accent-soft text-accent-strong",
+  Preview: "bg-accent-soft text-accent-strong",
 };
+const milestoneLabel = (m: string) => (m === "M1" ? "Available" : m === "Preview" ? "Preview" : `Coming in ${m}`);
 
 export default async function Dashboard() {
   const viewer = await getViewer();
@@ -32,7 +34,7 @@ export default async function Dashboard() {
                   <div className="flex items-start justify-between gap-3">
                     <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-strong"><Icon aria-hidden className="size-5" /></span>
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${milestoneTone[s.milestone] ?? "bg-surface-2 text-muted"}`}>
-                      {s.milestone === "M1" ? "Available" : `Coming in ${s.milestone}`}
+                      {milestoneLabel(s.milestone)}
                     </span>
                   </div>
                   <h2 className="mt-4 text-[15px] font-semibold">{s.label}</h2>

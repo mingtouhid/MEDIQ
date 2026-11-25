@@ -9,8 +9,16 @@
 | M5 Hardening + pilot (v1.0) | 22–26 | Security, load, accessibility, pilot | Release gate |
 
 ## M1 remaining
-- [ ] Connect a Supabase project and run sign-up → onboarding → notes end to end
-- [ ] MFA (TOTP) enrolment and step-up screen for privileged roles
+- [x] Connect a Supabase project (live, Mumbai) and deploy (https://mediq-epk8.vercel.app)
+- [x] MFA (TOTP) enrolment and step-up screen for privileged roles
+- [x] Profile editing and data export/erasure request
+- [ ] First real sign-up → onboarding → notes, end to end
+- [ ] Own email sender (Resend/Brevo) so non-team addresses get sign-up emails
 - [ ] Playwright end-to-end smoke tests in CI
-- [ ] Profile editing and data export/erasure request
 - [ ] Final privacy notice (counsel review)
+
+## M2 started
+- [x] ICD-11 search + entity pages (WHO test server, release 2026-01)
+- [ ] Official WHO API credentials (product owner to register at icd.who.int/icdapi)
+- [ ] WHO Embedded Coding Tool + coding sessions saved to cases
+- [ ] Knowledge library schema, editorial workflow, first topics

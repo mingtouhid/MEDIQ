@@ -6,6 +6,9 @@ import { isSupabaseConfigured } from "@/lib/env";
 
 export type RoleKey = "resident" | "specialist" | "faculty_editor" | "organization_admin" | "platform_admin";
 
+/** Roles whose permissions only count in an MFA (aal2) session; mirrors public.roles.requires_mfa. */
+export const PRIVILEGED_ROLES: RoleKey[] = ["faculty_editor", "organization_admin", "platform_admin"];
+
 export type Viewer =
   | { mode: "preview" }
   | {
@@ -53,6 +56,14 @@ export async function requireViewer() {
   if (!viewer) redirect("/auth/sign-in");
   if (viewer.mode === "signed-in" && !viewer.onboarded) redirect("/onboarding");
   return viewer;
+}
+
+/** Does the signed-in user have a verified authenticator? */
+export async function hasVerifiedFactor(): Promise<boolean> {
+  const supabase = await createClient();
+  if (!supabase) return false;
+  const { data } = await supabase.auth.mfa.listFactors();
+  return (data?.totp ?? []).length > 0;
 }
 
 /** Server-side permission check backed by the database function private.has_permission. */

@@ -18,10 +18,6 @@ export const sectionPlans: Record<string, { points: string[]; safety?: string }>
   knowledge: {
     points: ["Psychiatry library across 24 topic areas", "Every item with author, reviewer, version and next-review date", "Sources and citations on every clinically significant claim", "Links to ICD-11 entities, drugs and pathways"],
   },
-  icd: {
-    points: ["WHO ICD-11 MMS search by code, term and synonym", "Entity pages with hierarchy, inclusions, exclusions and coding notes", "WHO Embedded Coding Tool with postcoordination", "Release and language shown on every result"],
-    safety: "Any code MEDIQ suggests is a suggestion for clinician verification. WHO content is shown unaltered.",
-  },
   drugs: {
     points: ["Psychiatry drug monographs with sources and review dates", "Rule-based interaction, duplication and contraindication checks", "Monitoring requirements, QT and serotonergic risk"],
     safety: "Interaction checks use curated rules, never a language model alone.",

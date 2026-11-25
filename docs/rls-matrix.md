@@ -12,6 +12,7 @@
 | audit_events | read own | — | read all | append-only via `private.log_audit`; no update/delete for anyone |
 | notes | full CRUD on own | — | **no access** | owner only |
 | bookmarks | read/insert/delete own | — | **no access** | owner only |
+| data_requests | read own | — | read all (to process) | via `create_data_request` only (export / erasure; one open erasure) |
 | roles, permissions, role_permissions | read | read | read | migrations only |
 
-Tested by `supabase/tests/001_rls_isolation.sql` (35 checks).
+Tested by `supabase/tests/001_rls_isolation.sql` (35 checks) and `002_data_requests.sql` (12 checks).

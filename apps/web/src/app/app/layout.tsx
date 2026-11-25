@@ -2,10 +2,11 @@
 export const dynamic = "force-dynamic";
 
 import { AppShell } from "@/components/shell/app-shell";
-import { requireViewer, hasPermission } from "@/lib/auth";
+import { requireViewer } from "@/lib/auth";
 
 export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const viewer = await requireViewer();
-  const showAdmin = viewer.mode === "signed-in" ? await hasPermission("admin.access") : false;
+  // Show the Admin link to admin roles; the admin area itself asks for the authenticator code (aal2).
+  const showAdmin = viewer.mode === "signed-in" && viewer.roles.some((r) => r === "platform_admin" || r === "organization_admin");
   return <AppShell viewer={viewer} showAdmin={showAdmin}>{children}</AppShell>;
 }
