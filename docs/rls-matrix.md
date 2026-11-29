@@ -18,7 +18,13 @@
 | topics, topic_sections, topic_references | read `published` only | — | read/edit drafts (`faculty_editor` `aal2`) | `editor_create_topic`, `editor_submit_topic`, `editor_review_topic`, `editor_set_topic_icd`, `editor_reopen_topic` (`aal2`) |
 | content_reviews | — | — | `faculty_editor` (`aal2`) | append-only via editorial RPCs |
 | icd_releases | read | read | read | migrations only |
-| icd_coding_sessions, icd_coding_results | full CRUD on own | — | **no access** | owner only (`icd_coding_results` validates ownership of `session_id`) |
+| icd_coding_sessions, icd_coding_results | full CRUD on own (validates case ownership) | — | **no access** | owner only (`icd_coding_results` validates `session_id`) |
+| clinical_cases, case_findings, case_differentials, case_investigations, case_management_plans, clinical_documents | full CRUD on own | — | **no access** | owner only (child writes verify `case_id` ownership; documents enforce `draft` start + `clinician_accepted` review) |
+| clinical_pathways, knowledge_chunks | read `published` only | — | read/edit (`faculty_editor` `aal2`) | pathways via editorial RPCs (`aal2`); RAG `knowledge_chunks` sync strictly on publish |
+| pathway_reviews | — | — | `faculty_editor` (`aal2`) | append-only via pathway RPCs |
+| model_registry, prompt_versions | read enabled/active | read enabled/active | `platform_admin` (`aal2`, `ai.manage`) | `platform_admin` (`aal2`) via RLS or `admin_set_default_clinical_model` |
+| ai_sessions, ai_messages, ai_citations, ai_feedback | owner CRUD/insert | — | **no access** | owner only |
+| ai_runs, usage_records, safety_events | owner read/insert (redacted telemetry only) | — | `platform_admin` (`aal2`, `ai.manage`) | gateway server writes; admins resolve safety queue |
 | roles, permissions, role_permissions | read | read | read | migrations only |
 
-Tested by `supabase/tests/001_rls_isolation.sql` (35 checks), `002_data_requests.sql` (12 checks), `003_preferences_and_admin_ops.sql` (13 checks), `004_knowledge_library.sql` (17 checks), and `005_icd_intelligence.sql` (11 checks).
+Tested by `supabase/tests/001_rls_isolation.sql` (35 checks), `002_data_requests.sql` (12 checks), `003_preferences_and_admin_ops.sql` (13 checks), `004_knowledge_library.sql` (17 checks), `005_icd_intelligence.sql` (11 checks), and `006_clinical_intelligence.sql` (26 checks).

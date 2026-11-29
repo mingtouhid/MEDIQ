@@ -8,6 +8,8 @@ import { filterStaticCommands, type SearchItem } from "@/lib/search/commands";
 
 const sourceBadge: Record<SearchItem["source"], { label: string; tone: string }> = {
   section: { label: "Section", tone: "bg-surface-2 text-muted" },
+  case: { label: "Case", tone: "bg-[var(--st-ai-bg)] text-[var(--st-ai)]" },
+  pathway: { label: "Pathway", tone: "bg-[var(--st-confirmed-bg)] text-[var(--st-confirmed)]" },
   note: { label: "Note", tone: "bg-accent-soft text-accent-strong" },
   bookmark: { label: "Bookmark", tone: "bg-accent-soft text-accent-strong" },
   knowledge: { label: "Knowledge", tone: "bg-[var(--st-confirmed-bg)] text-[var(--st-confirmed)]" },

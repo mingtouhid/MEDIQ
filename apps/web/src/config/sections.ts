@@ -1,16 +1,5 @@
-/** What each section will contain, shown on its page until the module ships. Sourced from the brief. */
+/** What each upcoming section will contain, shown on its page until the module ships. Sourced from the brief. */
 export const sectionPlans: Record<string, { points: string[]; safety?: string }> = {
-  clinical: {
-    points: [
-      "Structured and free-text psychiatric case intake",
-      "Findings recorded as present, absent, unknown, not assessed or contradictory, with provenance",
-      "Missing-information detection and targeted follow-up questions",
-      "Ranked differential with evidence for and against, and dangerous alternatives",
-      "12 specialist-reviewed pathways, from first-episode psychosis to lithium toxicity",
-      "Documentation drafts that stay drafts until a clinician accepts them",
-    ],
-    safety: "MEDIQ never diagnoses, prescribes, orders investigations or signs documents. A qualified clinician reviews every output.",
-  },
   learn: {
     points: ["Clinical and academic topic modes", "MCQs and clinical vignettes", "Adaptive viva examiner with a structured rubric", "OSCE stations, flashcards and spaced revision", "Personal progress and weak-area tracking"],
     safety: "AI feedback is practice feedback, never a formal examination result.",

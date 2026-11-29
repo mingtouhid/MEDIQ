@@ -5,7 +5,7 @@ export type SearchItem = {
   label: string;
   hint: string;
   href: string;
-  source: "section" | "note" | "bookmark" | "knowledge" | "icd11";
+  source: "section" | "case" | "pathway" | "note" | "bookmark" | "knowledge" | "icd11";
 };
 
 export const staticCommands: SearchItem[] = [
@@ -16,6 +16,8 @@ export const staticCommands: SearchItem[] = [
     href: n.href,
     source: "section" as const,
   })),
+  { id: "new-case", label: "New clinical case intake", hint: "Clinical", href: "/app/clinical/new", source: "section" },
+  { id: "pathways", label: "12 Psychiatry pathways", hint: "Clinical", href: "/app/clinical/pathways", source: "section" },
   { id: "notes", label: "My notes", hint: "Workspace", href: "/app/workspace/notes", source: "section" },
   { id: "bookmarks", label: "Bookmarks", hint: "Workspace", href: "/app/workspace/bookmarks", source: "section" },
   { id: "profile", label: "Profile settings", hint: "Settings", href: "/app/settings/profile", source: "section" },

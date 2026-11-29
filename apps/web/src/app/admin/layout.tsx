@@ -16,10 +16,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     redirect((await hasVerifiedFactor()) ? "/auth/mfa?next=/admin" : "/app/settings/security?required=1");
   }
 
-  const [canAdminAccess, canAudit, canManageRoles, canEdit, canApprove] = await Promise.all([
+  const [canAdminAccess, canAudit, canManageRoles, canManageAi, canEdit, canApprove] = await Promise.all([
     hasPermission("admin.access"),
     hasPermission("audit.read_all"),
     hasPermission("roles.manage"),
+    hasPermission("ai.manage"),
     hasPermission("content.edit"),
     hasPermission("content.approve"),
   ]);
@@ -31,9 +32,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       <PageHeader
         eyebrow="Governance & Editorial"
         title="Platform administration"
-        description="MFA-verified (aal2) workspace for audit events, editorial content review, roles and DPDP requests."
+        description="MFA-verified (aal2) workspace for audit events, editorial topics & pathways, roles, DPDP requests and AI governance."
       />
-      <AdminTabs canAudit={canAudit || canAdminAccess} canManageRoles={canManageRoles} canEditContent={canEditContent} />
+      <AdminTabs
+        canAudit={canAudit || canAdminAccess}
+        canManageRoles={canManageRoles}
+        canManageAi={canManageAi}
+        canEditContent={canEditContent}
+      />
       <div className="mt-6">{children}</div>
     </AppShell>
   );

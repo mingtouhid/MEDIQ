@@ -69,6 +69,11 @@ Error shape (`success: false`, `data: null`):
 | `GET /api/v1/icd/ect/[[...path]]` | Signed-in / Preview | Allowlisted read-only server proxy for `@whoicd/icd11ect` (keeps WHO credentials server-side) | [ect/route.ts](../apps/web/src/app/api/v1/icd/ect/[[...path]]/route.ts) |
 | `GET /api/v1/knowledge/topics` | Signed-in / Preview | Lists/searches published Psychiatry topics (`tsvector`) and 24 taxonomy categories | [topics/route.ts](../apps/web/src/app/api/v1/knowledge/topics/route.ts) |
 | `GET /api/v1/knowledge/topics/[slug]` | Signed-in | Returns a published topic with Clinical/Academic sections and citations | [topics/[slug]/route.ts](../apps/web/src/app/api/v1/knowledge/topics/[slug]/route.ts) |
+| `GET / POST /api/v1/clinical/cases` | Signed-in (`clinical.use`) | Lists own clinical cases or creates a de-identified intake with explicit 5-state findings | [clinical/cases/route.ts](../apps/web/src/app/api/v1/clinical/cases/route.ts) |
+| `GET / PATCH / DELETE /api/v1/clinical/cases/[id]` | Signed-in (`clinical.use`) | Reads case workspace + live Layer 1 safety rules, updates de-identified fields, or deletes case | [cases/[id]/route.ts](../apps/web/src/app/api/v1/clinical/cases/[id]/route.ts) |
+| `POST /api/v1/clinical/cases/[id]/{analyse,differential,formulation,document}` | Signed-in (`clinical.use`) | Runs `mediq-intelligence` (PII gate -> Layer 1 rules -> Layer 2 RAG/WHO -> Layer 3 provider with no-silent-downgrade -> citation verification) | [api-helpers.ts](../apps/web/src/lib/clinical/api-helpers.ts) |
+| `GET /api/v1/clinical/pathways` & `/[slug]` | Signed-in | Returns specialist-published Psychiatry clinical pathways (never drafts) | [pathways/route.ts](../apps/web/src/app/api/v1/clinical/pathways/route.ts) |
+| `GET /api/v1/ai/usage` | Signed-in | Returns caller's own `ai_runs` audit entries and token/cost totals | [ai/usage/route.ts](../apps/web/src/app/api/v1/ai/usage/route.ts) |
 
 *Note:* Existing M1 UI mutations (`signInWithPassword`, `sendMagicLink`, `signUp`, `completeOnboarding`, `updateProfile`, `requestErasure`, `createNote`, `deleteNote`) currently execute via Next.js Server Actions.
 

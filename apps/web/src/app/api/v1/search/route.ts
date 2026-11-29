@@ -37,8 +37,16 @@ export async function GET(request: NextRequest) {
   type NoteHit = { id: string; title: string };
   type BookmarkHit = { id: string; kind: BookmarkKind; ref: string; label: string };
   type TopicHit = { id: string; slug: string; title: string; summary: string };
+  type CaseHit = { id: string; title: string; care_setting: string; chief_complaint: string };
+  type PathwayHit = { id: string; slug: string; title: string; summary: string };
 
-  const workspacePromise: Promise<{ notes: NoteHit[]; bookmarks: BookmarkHit[]; topics: TopicHit[] }> =
+  const workspacePromise: Promise<{
+    notes: NoteHit[];
+    bookmarks: BookmarkHit[];
+    topics: TopicHit[];
+    cases: CaseHit[];
+    pathways: PathwayHit[];
+  }> =
     supabase && viewer?.mode === "signed-in"
       ? Promise.all([
           supabase.from("notes").select("id, title").ilike("title", pattern).order("updated_at", { ascending: false }).limit(5),
@@ -49,18 +57,48 @@ export async function GET(request: NextRequest) {
             .eq("status", "published")
             .textSearch("search_vector", q, { type: "websearch", config: "english" })
             .limit(5),
-        ]).then(([notesRes, bookmarksRes, topicsRes]) => ({
+          supabase
+            .from("clinical_cases")
+            .select("id, title, care_setting, chief_complaint")
+            .ilike("title", pattern)
+            .order("updated_at", { ascending: false })
+            .limit(5),
+          supabase
+            .from("clinical_pathways")
+            .select("id, slug, title, summary")
+            .eq("status", "published")
+            .textSearch("search_vector", q, { type: "websearch", config: "english" })
+            .limit(5),
+        ]).then(([notesRes, bookmarksRes, topicsRes, casesRes, pathwaysRes]) => ({
           notes: (notesRes.data ?? []) as NoteHit[],
           bookmarks: (bookmarksRes.data ?? []) as BookmarkHit[],
           topics: (topicsRes.data ?? []) as TopicHit[],
+          cases: (casesRes.data ?? []) as CaseHit[],
+          pathways: (pathwaysRes.data ?? []) as PathwayHit[],
         }))
-      : Promise.resolve({ notes: [], bookmarks: [], topics: [] });
+      : Promise.resolve({ notes: [], bookmarks: [], topics: [], cases: [], pathways: [] });
 
   const icdPromise = searchIcd(q, 8)
     .then((hits) => ({ ok: true as const, hits }))
     .catch(() => ({ ok: false as const, hits: [] }));
 
   const [workspaceRes, icdRes] = await Promise.all([workspacePromise, icdPromise]);
+
+  const caseHits: SearchItem[] = workspaceRes.cases.map((c) => ({
+    id: `case-${c.id}`,
+    label: c.title,
+    hint: `${c.care_setting.replace("_", " ")}${c.chief_complaint ? ` · ${c.chief_complaint}` : ""}`,
+    href: `/app/clinical/cases/${c.id}`,
+    source: "case",
+  }));
+
+  const pathwayHits: SearchItem[] = workspaceRes.pathways.map((p) => ({
+    id: `pathway-${p.id}`,
+    label: p.title,
+    hint: p.summary,
+    href: `/app/clinical/pathways/${p.slug}`,
+    source: "pathway",
+  }));
 
   const knowledgeHits: SearchItem[] = workspaceRes.topics.map((t) => ({
     id: `topic-${t.id}`,
@@ -99,6 +137,6 @@ export async function GET(request: NextRequest) {
   return apiOk({
     query: q,
     icdAvailable: icdRes.ok,
-    results: [...sectionHits, ...knowledgeHits, ...noteHits, ...bookmarkHits, ...icdHits],
+    results: [...sectionHits, ...caseHits, ...pathwayHits, ...knowledgeHits, ...noteHits, ...bookmarkHits, ...icdHits],
   });
 }

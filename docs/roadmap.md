@@ -8,6 +8,16 @@
 | M4 Tools + learning (v0.5) | 17–21 | MSE, scales, calculators, drugs, MCQ, viva, revision | Scoring tests 100% |
 | M5 Hardening + pilot (v1.0) | 22–26 | Security, load, accessibility, pilot | Release gate |
 
+## M3 Clinical AI (core implemented)
+- [x] Clinical Case Schema (`clinical_cases`, `case_findings` 5-state + provenance, `case_differentials`, `case_investigations`, `case_management_plans`, `clinical_documents` draft-first invariant) + 26 RLS isolation checks
+- [x] ADR-008 De-identification / PII Stripping Gate & Layer 1 Deterministic Clinical Safety Rules Engine (`evaluateClinicalRules`)
+- [x] `mediq-intelligence` AI Gateway (`model_registry`, `prompt_versions`, OpenAI/Anthropic/Google/Open-compatible adapters, high-risk no-silent-downgrade router, citation verifier, `ai_runs` + `safety_events`)
+- [x] Curated `knowledge_chunks` RAG (`pgvector` + Postgres FTS auto-synced strictly on topic/pathway publish)
+- [x] 12 Psychiatry Clinical Pathways seeded in editorial queue (`submitted`) with interactive decision-branch viewer (`/app/clinical/pathways`) and MFA approval studio (`/admin/pathways`)
+- [x] Platform Admin AI & Safety console (`/admin/ai`)
+- [ ] Specialist peer-review & publication of initial Knowledge topics and 12 Pathways in Editorial Studio (`/admin/content`, `/admin/pathways`)
+- [ ] Specialist evaluation against 450-scenario evaluation dataset (M3/M5 gate)
+
 ## M1 remaining
 - [x] Connect a Supabase project (live, Mumbai) and deploy (https://mediq-epk8.vercel.app)
 - [x] MFA (TOTP) enrolment and step-up screen for privileged roles
