@@ -36,8 +36,8 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
  * environment variables, when set, override these. Set
  * NEXT_PUBLIC_MEDIQ_PREVIEW=1 to force preview mode (no backend).
  */
-export const DEFAULT_SUPABASE_URL = "https://phydxzwsqwfdqevyrwya.supabase.co";
-export const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1N0abNMt9JiPI6Z9b0_Oug_2wE7V7ez";
+export const DEFAULT_SUPABASE_URL = "https://ijsraylifekvnfygtntn.supabase.co";
+export const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_K8v_ghh4mUsSh18HoHr4jA_72TPGk5Y";
 
 const forcePreview = process.env.NEXT_PUBLIC_MEDIQ_PREVIEW === "1";
 

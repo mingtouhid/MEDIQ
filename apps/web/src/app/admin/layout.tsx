@@ -3,9 +3,11 @@ export const dynamic = "force-dynamic";
 
 import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/ui/page-header";
 import { getViewer, hasPermission, hasVerifiedFactor, PRIVILEGED_ROLES } from "@/lib/auth";
+import { AdminTabs } from "./tabs";
 
-/** Admin is gated on the server; non-admins get a 404 so the area is not even advertised. */
+/** Admin and editorial studio are gated on the server; unauthorized users get 404. */
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const viewer = await getViewer();
   if (!viewer || viewer.mode !== "signed-in") notFound();
@@ -13,6 +15,26 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   if (viewer.roles.some((r) => PRIVILEGED_ROLES.includes(r)) && viewer.aal !== "aal2") {
     redirect((await hasVerifiedFactor()) ? "/auth/mfa?next=/admin" : "/app/settings/security?required=1");
   }
-  if (!(await hasPermission("admin.access"))) notFound();
-  return <AppShell viewer={viewer} showAdmin>{children}</AppShell>;
+
+  const [canAdminAccess, canAudit, canManageRoles, canEdit, canApprove] = await Promise.all([
+    hasPermission("admin.access"),
+    hasPermission("audit.read_all"),
+    hasPermission("roles.manage"),
+    hasPermission("content.edit"),
+    hasPermission("content.approve"),
+  ]);
+  const canEditContent = canEdit || canApprove;
+  if (!canAdminAccess && !canEditContent) notFound();
+
+  return (
+    <AppShell viewer={viewer} showAdmin>
+      <PageHeader
+        eyebrow="Governance & Editorial"
+        title="Platform administration"
+        description="MFA-verified (aal2) workspace for audit events, editorial content review, roles and DPDP requests."
+      />
+      <AdminTabs canAudit={canAudit || canAdminAccess} canManageRoles={canManageRoles} canEditContent={canEditContent} />
+      <div className="mt-6">{children}</div>
+    </AppShell>
+  );
 }

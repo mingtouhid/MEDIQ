@@ -61,7 +61,7 @@ export default async function Dashboard() {
           <h2 className="text-sm font-semibold">Your workspace</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-surface-2" href="/app/workspace/notes"><NotebookPen aria-hidden className="size-4 text-accent" /> Notes</Link></li>
-            <li><Link className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-surface-2" href="/app/workspace"><Bookmark aria-hidden className="size-4 text-accent" /> Bookmarks and saved items</Link></li>
+            <li><Link className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-surface-2" href="/app/workspace/bookmarks"><Bookmark aria-hidden className="size-4 text-accent" /> Bookmarks and saved items</Link></li>
           </ul>
         </Card>
       </aside>

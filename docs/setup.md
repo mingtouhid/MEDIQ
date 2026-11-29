@@ -1,9 +1,8 @@
 # Setup: Supabase (free), GitHub and deployment
 
-## Current state (2026-11-25)
-- Supabase project **mediq** (ref `phydxzwsqwfdqevyrwya`), Free plan, region `ap-south-1` (Mumbai), Postgres 17.
-- Migrations applied: `20261125081122_foundation`, `20261125081204_security_advisor_fixes`. Supabase security advisor: no findings.
-- Live checks: anonymous API access refused on every table and RPC; app sign-in reaches Supabase Auth.
+## Current state (2026-11-29)
+- Supabase project **MEDIQ** (ref `ijsraylifekvnfygtntn`), region `ap-south-1` (Mumbai), Postgres 17.12.
+- Migrations applied: `20261125081122_foundation`, `20261125081204_security_advisor_fixes`, `20261125091124_data_requests`, `20261128150000_preferences_and_admin_ops`, `20261128160000_knowledge_library`.
 - Still to set in the dashboard: Auth URL configuration and minimum password length (section 1, steps 3–4).
 
 ## 1. Create the Supabase project (Free plan)

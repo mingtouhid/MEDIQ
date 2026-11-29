@@ -5,6 +5,7 @@
 | Table | Owner / self | Same-org member | Admin | Writes |
 | --- | --- | --- | --- | --- |
 | profiles | read, update own (name, institution, language, interests, training year) | read | read | `verified_clinician`, `onboarded_at`, roles: never by the user directly |
+| user_preferences | read, insert, update own | — | **no access** | owner only |
 | user_roles | read own | — | read all | only via `complete_onboarding` (self-service roles) or `admin_set_role` (audited) |
 | organizations | read own orgs | read | read | none via API yet |
 | organization_members | read own rows | read members of own orgs | — | none via API yet |
@@ -12,7 +13,10 @@
 | audit_events | read own | — | read all | append-only via `private.log_audit`; no update/delete for anyone |
 | notes | full CRUD on own | — | **no access** | owner only |
 | bookmarks | read/insert/delete own | — | **no access** | owner only |
-| data_requests | read own | — | read all (to process) | via `create_data_request` only (export / erasure; one open erasure) |
+| data_requests | read own | — | read all (to process) | create via `create_data_request`; resolve via `admin_resolve_data_request` (`aal2`) |
+| specialties, content_categories, clinical_references | read | read | read / editor (`aal2`) | categories/specialties via migrations; references via `content.edit` (`aal2`) |
+| topics, topic_sections, topic_references | read `published` only | — | read/edit drafts (`faculty_editor` `aal2`) | `editor_create_topic`, `editor_submit_topic`, `editor_review_topic` (`aal2`) |
+| content_reviews | — | — | `faculty_editor` (`aal2`) | append-only via editorial RPCs |
 | roles, permissions, role_permissions | read | read | read | migrations only |
 
-Tested by `supabase/tests/001_rls_isolation.sql` (35 checks) and `002_data_requests.sql` (12 checks).
+Tested by `supabase/tests/001_rls_isolation.sql` (35 checks), `002_data_requests.sql` (12 checks), `003_preferences_and_admin_ops.sql` (13 checks), and `004_knowledge_library.sql` (17 checks).

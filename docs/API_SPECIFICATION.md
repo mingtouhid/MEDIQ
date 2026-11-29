@@ -1,0 +1,108 @@
+# MEDIQ — API Specification (`/api/v1`)
+
+**Contract Status:** Baseline conventions defined ([ADR-003](architecture-decisions.md)); M1 routes use Server Actions + `/api/v1/health` and `/api/v1/me/export`, expanding incrementally per module.
+
+---
+
+## 1. Conventions & Envelope
+
+- **Base path:** `/api/v1/...`
+- **Transport & Caching:** HTTPS only; all authenticated endpoints emit `Cache-Control: private, no-store` and run server-side with cookie-bound Supabase SSR clients (RLS enforced).
+- **Validation:** Every request body, path param, and query param is validated with `zod`.
+- **Request Tracing:** Every response includes `metadata.requestId` (UUID) and `metadata.timestamp` (ISO-8601 UTC).
+
+### Standard JSON Envelope (for new `/api/v1/*` endpoints)
+```json
+{
+  "success": true,
+  "data": {},
+  "error": null,
+  "metadata": {
+    "requestId": "uuid",
+    "timestamp": "2026-11-28T14:50:00.000Z",
+    "version": "v1"
+  }
+}
+```
+
+Error shape (`success: false`, `data: null`):
+```json
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "code": "validation_error | unauthenticated | forbidden | not_found | rate_limited | upstream_unavailable | internal_error",
+    "message": "Human-readable explanation without internal stack traces or PHI",
+    "details": []
+  },
+  "metadata": {
+    "requestId": "uuid",
+    "timestamp": "2026-11-28T14:50:00.000Z",
+    "version": "v1"
+  }
+}
+```
+
+### Standard HTTP Codes
+- `200 OK` / `201 Created` — valid read or write
+- `400 Bad Request` — Zod schema validation failure
+- `401 Unauthorized` — missing/invalid Supabase JWT (`getClaims()`)
+- `403 Forbidden` — authenticated user lacks permission or MFA `aal2`
+- `404 Not Found` — entity missing or hidden by RLS
+- `429 Too Many Requests` — rate limit exceeded
+- `503 Service Unavailable` — preview mode (no backend) or WHO/AI upstream outage
+
+---
+
+## 2. Implemented Endpoints (Current Codebase)
+
+| Method & Path | Auth | Purpose | Source |
+| --- | --- | --- | --- |
+| `GET /api/v1/health` | Public | Returns `{ status, version, database, icd: { source, release } }` (no secrets/PII) | [health/route.ts](../apps/web/src/app/api/v1/health/route.ts) |
+| `GET /api/v1/me/export` | Signed-in user | Exports own `profile`, `roles`, `consents`, `notes`, `bookmarks`, `data_requests`, `audit_events` as downloadable JSON and logs `export` request | [export/route.ts](../apps/web/src/app/api/v1/me/export/route.ts) |
+
+*Note:* Existing M1 UI mutations (`signInWithPassword`, `sendMagicLink`, `signUp`, `completeOnboarding`, `updateProfile`, `requestErasure`, `createNote`, `deleteNote`) currently execute via Next.js Server Actions.
+
+---
+
+## 3. Planned Endpoint Catalog (Implemented Per Milestone)
+
+### Phase 1 Close-out & Universal Search
+- `GET /api/v1/profile`, `PATCH /api/v1/profile` — read/update self-editable profile fields
+- `GET /api/v1/preferences`, `PATCH /api/v1/preferences` — read/update `user_preferences`
+- `GET /api/v1/search?q=...` — unified non-generative search across ICD-11, Knowledge topics, and user Workspace notes/bookmarks (intent-classified before any LLM call)
+
+### Phase 2 — ICD-11 & Knowledge
+- `GET /api/v1/icd/search?q=&release=&language=` — WHO ICD-11 MMS search
+- `GET /api/v1/icd/entity/:key` — entity details, inclusions, exclusions, coding notes
+- `GET /api/v1/icd/hierarchy/:key` — parent/child traversal
+- `GET /api/v1/icd/releases` — supported WHO ICD-11 releases & languages
+- `POST /api/v1/icd/validate` — validates code + release + structured postcoordination
+- `POST /api/v1/icd/postcoordination` — builds/saves structured postcoordination coding result
+- `GET /api/v1/knowledge/topics` — filter by specialty, category, search query (FTS)
+- `GET /api/v1/knowledge/topics/:slug?mode=clinical|academic` — topic sections, linked ICD codes, citations
+- `GET /api/v1/knowledge/search` — Postgres `tsvector` + ranking
+- `GET /api/v1/knowledge/references/:id` — verified bibliographic metadata & licence
+
+### Phase 3 — Clinical Cases & AI Gateway
+- `POST /api/v1/clinical/cases`, `GET /api/v1/clinical/cases`, `GET /api/v1/clinical/cases/:id`, `PATCH /api/v1/clinical/cases/:id`
+- `POST /api/v1/clinical/cases/:id/analyse` — extraction, missing-info detection, red-flag screening
+- `POST /api/v1/clinical/cases/:id/differential` — ranked non-definitive differential + evidence
+- `POST /api/v1/clinical/cases/:id/formulation` — biopsychosocial/clinical formulation
+- `POST /api/v1/clinical/cases/:id/document` — editable draft generation (`status = 'draft'`)
+- `POST /api/v1/ai/chat`, `POST /api/v1/ai/clinical-analysis`, `POST /api/v1/ai/explain`, `POST /api/v1/ai/research`, `GET /api/v1/ai/usage`
+
+### Phase 4 — Pharmacology & Learning
+- `GET /api/v1/drugs`, `GET /api/v1/drugs/:slug`
+- `POST /api/v1/drugs/interactions` — deterministic rule-based interaction check
+- `POST /api/v1/drugs/dose-check` — deterministic adult/renal/hepatic dosing bounds
+- `GET /api/v1/tools`, `POST /api/v1/tools/scales/:slug/score`, `POST /api/v1/tools/calculators/:slug`
+- `GET /api/v1/learning/topics`, `GET /api/v1/questions`, `POST /api/v1/questions/:id/attempt`
+- `POST /api/v1/viva/sessions`, `POST /api/v1/viva/sessions/:id/turn`
+
+---
+
+## 4. Security, Idempotency & Rate Limiting Rules
+- **Idempotency:** Write endpoints prone to mobile retries (`/clinical/cases/:id/analyse`, `/ai/*`, `/data_requests`) accept an `Idempotency-Key` header or enforce DB uniqueness.
+- **Rate Limits:** Per-user sliding-window limits on `/api/v1/icd/*`, `/api/v1/search`, `/api/v1/ai/*`, and auth routes.
+- **Authorization:** Never infer ownership or roles from request bodies; derive `user_id` strictly from verified Supabase JWT claims (`sub`) and session assurance level (`aal`).

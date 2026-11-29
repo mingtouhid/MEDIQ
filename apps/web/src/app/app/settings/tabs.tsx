@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 
 const tabs = [
   { href: "/app/settings/profile", label: "Profile" },
+  { href: "/app/settings/preferences", label: "Preferences" },
   { href: "/app/settings/security", label: "Security" },
   { href: "/app/settings/privacy", label: "Privacy & data" },
 ];

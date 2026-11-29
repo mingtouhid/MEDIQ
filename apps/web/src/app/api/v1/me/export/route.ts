@@ -14,8 +14,9 @@ export async function GET() {
   const uid = c?.claims?.sub;
   if (!uid) return NextResponse.json({ error: { code: "unauthenticated" } }, { status: 401 });
 
-  const [profile, roles, consents, notes, bookmarks, requests, audit] = await Promise.all([
+  const [profile, preferences, roles, consents, notes, bookmarks, requests, audit] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
+    supabase.from("user_preferences").select("default_knowledge_mode, compact_density, confirm_before_ai, updated_at").eq("user_id", uid).maybeSingle(),
     supabase.from("user_roles").select("role_key, granted_at").eq("user_id", uid),
     supabase.from("consents").select("purpose, version, granted, recorded_at").eq("user_id", uid),
     supabase.from("notes").select("id, title, body, created_at, updated_at"),
@@ -29,6 +30,7 @@ export async function GET() {
     exported_at: new Date().toISOString(),
     account: { id: uid, email: c?.claims?.email ?? null },
     profile: profile.data,
+    preferences: preferences.data,
     roles: roles.data ?? [],
     consents: consents.data ?? [],
     notes: notes.data ?? [],

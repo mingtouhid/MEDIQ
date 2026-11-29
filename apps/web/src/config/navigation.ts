@@ -17,7 +17,7 @@ export const primaryNav: NavItem[] = [
   { key: "home", label: "Home", href: "/app", icon: LayoutDashboard, description: "Your dashboard", milestone: "M1" },
   { key: "clinical", label: "Clinical", href: "/app/clinical", icon: Stethoscope, description: "Case solver, pathways, formulation and documentation", milestone: "M3" },
   { key: "learn", label: "Learn", href: "/app/learn", icon: GraduationCap, description: "Topics, MCQs, viva, OSCE and revision", milestone: "M4" },
-  { key: "knowledge", label: "Knowledge", href: "/app/knowledge", icon: BookOpen, description: "Curated psychiatry library", milestone: "M2" },
+  { key: "knowledge", label: "Knowledge", href: "/app/knowledge", icon: BookOpen, description: "Curated psychiatry library", milestone: "Preview" },
   { key: "icd", label: "ICD-11", href: "/app/icd", icon: ListTree, description: "WHO ICD-11 search and diagnosis details", milestone: "Preview" },
   { key: "drugs", label: "Drugs", href: "/app/drugs", icon: Pill, description: "Monographs, interactions and monitoring", milestone: "M4" },
   { key: "tools", label: "Tools", href: "/app/tools", icon: Wrench, description: "MSE, rating scales and calculators", milestone: "M4" },

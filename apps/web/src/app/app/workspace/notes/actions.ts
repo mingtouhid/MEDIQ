@@ -23,6 +23,31 @@ export async function createNote(_: NoteState, form: FormData): Promise<NoteStat
   return { ok: true };
 }
 
+export async function updateNote(_: NoteState, form: FormData): Promise<NoteState> {
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) return { error: "Invalid note reference." };
+  const parsed = noteSchema.safeParse({ title: form.get("title"), body: form.get("body") ?? "" });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  if (!supabase) return { error: "Saving is off in preview mode." };
+  const { data: claims } = await supabase.auth.getClaims();
+  const uid = claims?.claims?.sub;
+  if (!uid) return { error: "Please sign in again." };
+
+  const { data, error } = await supabase
+    .from("notes")
+    .update({ title: parsed.data.title, body: parsed.data.body })
+    .eq("id", id.data)
+    .eq("owner_id", uid)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) return { error: "The note could not be updated. Please try again." };
+  revalidatePath("/app/workspace/notes");
+  return { ok: true };
+}
+
 export async function deleteNote(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return;

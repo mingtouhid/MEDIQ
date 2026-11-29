@@ -1,0 +1,36 @@
+import { primaryNav } from "@/config/navigation";
+
+export type SearchItem = {
+  id: string;
+  label: string;
+  hint: string;
+  href: string;
+  source: "section" | "note" | "bookmark" | "knowledge" | "icd11";
+};
+
+export const staticCommands: SearchItem[] = [
+  ...primaryNav.map((n) => ({
+    id: `nav-${n.key}`,
+    label: n.label,
+    hint: n.description,
+    href: n.href,
+    source: "section" as const,
+  })),
+  { id: "notes", label: "My notes", hint: "Workspace", href: "/app/workspace/notes", source: "section" },
+  { id: "bookmarks", label: "Bookmarks", hint: "Workspace", href: "/app/workspace/bookmarks", source: "section" },
+  { id: "profile", label: "Profile settings", hint: "Settings", href: "/app/settings/profile", source: "section" },
+  { id: "preferences", label: "Preferences", hint: "Settings", href: "/app/settings/preferences", source: "section" },
+  { id: "security", label: "Security & authenticator", hint: "Settings", href: "/app/settings/security", source: "section" },
+  { id: "privacy", label: "Privacy & data", hint: "Settings", href: "/app/settings/privacy", source: "section" },
+];
+
+export function filterStaticCommands(query: string): SearchItem[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return staticCommands;
+  return staticCommands.filter((c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+}
+
+/** Escapes SQL LIKE/ILIKE wildcards so user queries match literal characters. */
+export function escapeIlike(input: string): string {
+  return input.replace(/[\\%_]/g, "\\$&");
+}

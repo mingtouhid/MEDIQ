@@ -4,6 +4,9 @@ import { ChevronLeft, ChevronRight, CornerLeftUp, Ban, ListChecks, Info } from "
 import { Card } from "@/components/ui/page-header";
 import { getIcdEntity, IcdError, isValidKey, type IcdLink } from "@/lib/icd/client";
 import { IcdSourceNote } from "@/components/icd/source-note";
+import { BookmarkButton } from "@/components/workspace/bookmark-button";
+import { getViewer } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({ params }: PageProps<"/app/icd/entity/[...key]">) {
   const { key } = await params;
@@ -40,6 +43,21 @@ export default async function IcdEntityPage({ params }: PageProps<"/app/icd/enti
     );
   }
 
+  const viewer = await getViewer();
+  const supabase = await createClient();
+  let bookmarked = false;
+  if (supabase && viewer?.mode === "signed-in") {
+    const { data } = await supabase
+      .from("bookmarks")
+      .select("id")
+      .eq("owner_id", viewer.id)
+      .eq("kind", "icd_entity")
+      .eq("ref", entity.key)
+      .maybeSingle();
+    bookmarked = Boolean(data);
+  }
+  const bookmarkLabel = (entity.code ? `${entity.code} ${entity.title}` : entity.title).slice(0, 200);
+
   return (
     <>
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1 text-sm text-muted">
@@ -54,12 +72,22 @@ export default async function IcdEntityPage({ params }: PageProps<"/app/icd/enti
         )}
       </nav>
 
-      <div className="mb-6">
-        <p className="text-xs font-semibold tracking-wide text-accent uppercase">WHO ICD-11 · {entity.classKind ?? "entity"}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]">
-          {entity.code && <span className="mr-3 font-mono text-accent-strong">{entity.code}</span>}{entity.title}
-        </h1>
-        <p className="mt-2 text-xs text-muted">Code shown is a suggestion for clinician verification. WHO URI: <span className="break-all">{entity.uri}</span></p>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-accent uppercase">WHO ICD-11 · {entity.classKind ?? "entity"}</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]">
+            {entity.code && <span className="mr-3 font-mono text-accent-strong">{entity.code}</span>}{entity.title}
+          </h1>
+          <p className="mt-2 text-xs text-muted">Code shown is a suggestion for clinician verification. WHO URI: <span className="break-all">{entity.uri}</span></p>
+        </div>
+        <BookmarkButton
+          kind="icd_entity"
+          refKey={entity.key}
+          label={bookmarkLabel}
+          initialSaved={bookmarked}
+          disabled={viewer?.mode !== "signed-in"}
+          revalidateTarget={`/app/icd/entity/${entity.key}`}
+        />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

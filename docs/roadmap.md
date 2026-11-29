@@ -11,7 +11,8 @@
 ## M1 remaining
 - [x] Connect a Supabase project (live, Mumbai) and deploy (https://mediq-epk8.vercel.app)
 - [x] MFA (TOTP) enrolment and step-up screen for privileged roles
-- [x] Profile editing and data export/erasure request
+- [x] Profile editing, preferences, and data export/erasure request
+- [x] Workspace notes editing, bookmarks CRUD, and admin users/roles + data-request processing UI
 - [ ] First real sign-up → onboarding → notes, end to end
 - [ ] Own email sender (Resend/Brevo) so non-team addresses get sign-up emails
 - [ ] Playwright end-to-end smoke tests in CI
@@ -20,5 +21,7 @@
 ## M2 started
 - [x] ICD-11 search + entity pages (WHO test server, release 2026-01)
 - [x] Official WHO API credentials configured on the host (server-side env); live site uses id.who.int (check: /api/v1/health)
+- [x] Universal `/api/v1/search` across sections, notes, bookmarks, published knowledge topics, and ICD-11
+- [x] Knowledge library schema (24 Psychiatry categories, citations, FTS), clinical/academic topic reader, and MFA-gated editorial review queue
 - [ ] WHO Embedded Coding Tool + coding sessions saved to cases
-- [ ] Knowledge library schema, editorial workflow, first topics
+- [ ] Author and publish initial specialist-reviewed Psychiatry topics in editorial studio

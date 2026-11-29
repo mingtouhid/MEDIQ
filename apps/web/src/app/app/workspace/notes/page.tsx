@@ -1,16 +1,14 @@
-import { Trash2, NotebookPen } from "lucide-react";
+import { NotebookPen } from "lucide-react";
 import { PageHeader, Card } from "@/components/ui/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { NewNoteForm } from "./new-note";
-import { deleteNote } from "./actions";
+import { NoteCard, type NoteItem } from "./note-card";
 
 export const metadata = { title: "Notes" };
 
-type Note = { id: string; title: string; body: string; updated_at: string };
-
 export default async function NotesPage() {
   const supabase = await createClient();
-  let notes: Note[] = [];
+  let notes: NoteItem[] = [];
   let loadError = false;
   if (supabase) {
     const { data, error } = await supabase.from("notes").select("id, title, body, updated_at").order("updated_at", { ascending: false }).limit(100);
@@ -39,21 +37,7 @@ export default async function NotesPage() {
             <ul className="grid gap-3 xl:grid-cols-2">
               {notes.map((n) => (
                 <li key={n.id}>
-                  <Card>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3 className="truncate text-[15px] font-semibold">{n.title}</h3>
-                        <p className="text-xs text-muted">Updated {fmt.format(new Date(n.updated_at))}</p>
-                      </div>
-                      <form action={deleteNote}>
-                        <input type="hidden" name="id" value={n.id} />
-                        <button type="submit" aria-label={`Delete note ${n.title}`} className="grid size-11 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-danger">
-                          <Trash2 aria-hidden className="size-4" />
-                        </button>
-                      </form>
-                    </div>
-                    {n.body && <p className="mt-3 line-clamp-6 text-sm whitespace-pre-wrap">{n.body}</p>}
-                  </Card>
+                  <NoteCard note={n} updatedLabel={fmt.format(new Date(n.updated_at))} />
                 </li>
               ))}
             </ul>

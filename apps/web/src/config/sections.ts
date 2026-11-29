@@ -15,9 +15,6 @@ export const sectionPlans: Record<string, { points: string[]; safety?: string }>
     points: ["Clinical and academic topic modes", "MCQs and clinical vignettes", "Adaptive viva examiner with a structured rubric", "OSCE stations, flashcards and spaced revision", "Personal progress and weak-area tracking"],
     safety: "AI feedback is practice feedback, never a formal examination result.",
   },
-  knowledge: {
-    points: ["Psychiatry library across 24 topic areas", "Every item with author, reviewer, version and next-review date", "Sources and citations on every clinically significant claim", "Links to ICD-11 entities, drugs and pathways"],
-  },
   drugs: {
     points: ["Psychiatry drug monographs with sources and review dates", "Rule-based interaction, duplication and contraindication checks", "Monitoring requirements, QT and serotonergic risk"],
     safety: "Interaction checks use curated rules, never a language model alone.",

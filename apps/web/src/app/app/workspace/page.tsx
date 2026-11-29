@@ -6,7 +6,7 @@ export const metadata = { title: "My Workspace" };
 
 const items = [
   { href: "/app/workspace/notes", icon: NotebookPen, title: "Notes", text: "Private notes and seminar notes", ready: true },
-  { href: "/app/workspace", icon: Bookmark, title: "Bookmarks", text: "Saved topics, ICD entities and drugs", ready: false },
+  { href: "/app/workspace/bookmarks", icon: Bookmark, title: "Bookmarks", text: "Saved topics, ICD entities and drugs", ready: true },
   { href: "/app/workspace", icon: FileStack, title: "Case logbook", text: "Anonymised case log (with the Clinical module)", ready: false },
   { href: "/app/workspace", icon: Target, title: "Learning goals", text: "Goals and competency tracking", ready: false },
 ];
