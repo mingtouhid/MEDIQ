@@ -59,7 +59,16 @@ Error shape (`success: false`, `data: null`):
 | Method & Path | Auth | Purpose | Source |
 | --- | --- | --- | --- |
 | `GET /api/v1/health` | Public | Returns `{ status, version, database, icd: { source, release } }` (no secrets/PII) | [health/route.ts](../apps/web/src/app/api/v1/health/route.ts) |
-| `GET /api/v1/me/export` | Signed-in user | Exports own `profile`, `roles`, `consents`, `notes`, `bookmarks`, `data_requests`, `audit_events` as downloadable JSON and logs `export` request | [export/route.ts](../apps/web/src/app/api/v1/me/export/route.ts) |
+| `GET /api/v1/me/export` | Signed-in user | Exports own profile, preferences, roles, consents, notes, bookmarks, ICD coding sessions/results, data requests, and activity log | [export/route.ts](../apps/web/src/app/api/v1/me/export/route.ts) |
+| `GET /api/v1/search` | Signed-in / Preview | Native deterministic search across app sections, published Knowledge topics, private notes/bookmarks, and WHO ICD-11 | [search/route.ts](../apps/web/src/app/api/v1/search/route.ts) |
+| `GET /api/v1/icd/releases` | Signed-in / Preview | Lists supported WHO ICD-11 releases (`2026-01`, `2025-01`, `2024-01`) and active API source | [releases/route.ts](../apps/web/src/app/api/v1/icd/releases/route.ts) |
+| `GET /api/v1/icd/search` | Signed-in / Preview | Searches WHO ICD-11 MMS by query and release | [icd/search/route.ts](../apps/web/src/app/api/v1/icd/search/route.ts) |
+| `GET /api/v1/icd/entity/[...key]` | Signed-in / Preview | Retrieves MMS entity details, inclusions, exclusions, Foundation diagnostic criteria, and postcoordination axes | [icd/entity/route.ts](../apps/web/src/app/api/v1/icd/entity/[...key]/route.ts) |
+| `GET /api/v1/icd/foundation/[id]` | Signed-in / Preview | Retrieves WHO Foundation Component entity details and diagnostic requirements | [foundation/route.ts](../apps/web/src/app/api/v1/icd/foundation/[id]/route.ts) |
+| `POST /api/v1/icd/validate` | Signed-in / Preview | Validates a postcoordinated code cluster against WHO `codeinfo` | [validate/route.ts](../apps/web/src/app/api/v1/icd/validate/route.ts) |
+| `GET /api/v1/icd/ect/[[...path]]` | Signed-in / Preview | Allowlisted read-only server proxy for `@whoicd/icd11ect` (keeps WHO credentials server-side) | [ect/route.ts](../apps/web/src/app/api/v1/icd/ect/[[...path]]/route.ts) |
+| `GET /api/v1/knowledge/topics` | Signed-in / Preview | Lists/searches published Psychiatry topics (`tsvector`) and 24 taxonomy categories | [topics/route.ts](../apps/web/src/app/api/v1/knowledge/topics/route.ts) |
+| `GET /api/v1/knowledge/topics/[slug]` | Signed-in | Returns a published topic with Clinical/Academic sections and citations | [topics/[slug]/route.ts](../apps/web/src/app/api/v1/knowledge/topics/[slug]/route.ts) |
 
 *Note:* Existing M1 UI mutations (`signInWithPassword`, `sendMagicLink`, `signUp`, `completeOnboarding`, `updateProfile`, `requestErasure`, `createNote`, `deleteNote`) currently execute via Next.js Server Actions.
 

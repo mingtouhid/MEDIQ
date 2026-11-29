@@ -15,8 +15,10 @@
 | bookmarks | read/insert/delete own | — | **no access** | owner only |
 | data_requests | read own | — | read all (to process) | create via `create_data_request`; resolve via `admin_resolve_data_request` (`aal2`) |
 | specialties, content_categories, clinical_references | read | read | read / editor (`aal2`) | categories/specialties via migrations; references via `content.edit` (`aal2`) |
-| topics, topic_sections, topic_references | read `published` only | — | read/edit drafts (`faculty_editor` `aal2`) | `editor_create_topic`, `editor_submit_topic`, `editor_review_topic` (`aal2`) |
+| topics, topic_sections, topic_references | read `published` only | — | read/edit drafts (`faculty_editor` `aal2`) | `editor_create_topic`, `editor_submit_topic`, `editor_review_topic`, `editor_set_topic_icd`, `editor_reopen_topic` (`aal2`) |
 | content_reviews | — | — | `faculty_editor` (`aal2`) | append-only via editorial RPCs |
+| icd_releases | read | read | read | migrations only |
+| icd_coding_sessions, icd_coding_results | full CRUD on own | — | **no access** | owner only (`icd_coding_results` validates ownership of `session_id`) |
 | roles, permissions, role_permissions | read | read | read | migrations only |
 
-Tested by `supabase/tests/001_rls_isolation.sql` (35 checks), `002_data_requests.sql` (12 checks), `003_preferences_and_admin_ops.sql` (13 checks), and `004_knowledge_library.sql` (17 checks).
+Tested by `supabase/tests/001_rls_isolation.sql` (35 checks), `002_data_requests.sql` (12 checks), `003_preferences_and_admin_ops.sql` (13 checks), `004_knowledge_library.sql` (17 checks), and `005_icd_intelligence.sql` (11 checks).

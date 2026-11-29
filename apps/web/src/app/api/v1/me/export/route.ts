@@ -14,13 +14,15 @@ export async function GET() {
   const uid = c?.claims?.sub;
   if (!uid) return NextResponse.json({ error: { code: "unauthenticated" } }, { status: 401 });
 
-  const [profile, preferences, roles, consents, notes, bookmarks, requests, audit] = await Promise.all([
+  const [profile, preferences, roles, consents, notes, bookmarks, codingSessions, codingResults, requests, audit] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
     supabase.from("user_preferences").select("default_knowledge_mode, compact_density, confirm_before_ai, updated_at").eq("user_id", uid).maybeSingle(),
     supabase.from("user_roles").select("role_key, granted_at").eq("user_id", uid),
     supabase.from("consents").select("purpose, version, granted, recorded_at").eq("user_id", uid),
     supabase.from("notes").select("id, title, body, created_at, updated_at"),
     supabase.from("bookmarks").select("kind, ref, label, created_at"),
+    supabase.from("icd_coding_sessions").select("id, release_id, language, title, notes, created_at, updated_at"),
+    supabase.from("icd_coding_results").select("session_id, release_id, entity_key, code, title, postcoordination, cluster_code, clinician_verified, created_at"),
     supabase.from("data_requests").select("kind, status, created_at, resolved_at").eq("user_id", uid),
     supabase.from("audit_events").select("occurred_at, action, resource_type").eq("actor_id", uid).order("occurred_at", { ascending: false }).limit(1000),
   ]);
@@ -35,6 +37,8 @@ export async function GET() {
     consents: consents.data ?? [],
     notes: notes.data ?? [],
     bookmarks: bookmarks.data ?? [],
+    icd_coding_sessions: codingSessions.data ?? [],
+    icd_coding_results: codingResults.data ?? [],
     data_requests: requests.data ?? [],
     activity_log: audit.data ?? [],
   };

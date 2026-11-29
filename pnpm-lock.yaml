@@ -19,6 +19,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2
+      '@whoicd/icd11ect':
+        specifier: ^1.8.0
+        version: 1.8.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -1292,6 +1295,9 @@ packages:
 
   '@vitest/spy@5.1.1':
     resolution: {integrity: sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ==}
+
+  '@whoicd/icd11ect@1.8.0':
+    resolution: {integrity: sha512-fMQJwoz+wldhgIZNz+KlJRr8DGTdcIPZnv2m+iMw1PYhgcAdQ9NgD5dEm6iD6LOjhZ/E72g/Cs1S/HkxRVKQRA==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -4162,6 +4168,8 @@ snapshots:
       vite: 8.3.8(@types/node@22.20.6)(esbuild@0.28.2)(jiti@2.7.0)
 
   '@vitest/spy@5.1.1': {}
+
+  '@whoicd/icd11ect@1.8.0': {}
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:

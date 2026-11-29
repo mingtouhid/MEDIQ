@@ -196,3 +196,70 @@ export async function reviewTopicDecision(_: EditorialActionState, form: FormDat
   revalidatePath("/app/knowledge");
   return { ok: `Topic marked ${decision.data}.` };
 }
+
+export async function reopenTopicForRevision(_: EditorialActionState, form: FormData): Promise<EditorialActionState> {
+  const topicId = z.uuid().safeParse(form.get("topicId"));
+  const note = z.string().max(1000).optional().safeParse(form.get("note") || undefined);
+  if (!topicId.success) return { error: "Invalid topic id." };
+
+  const gate = await requireEditorPermission("content.edit");
+  if ("error" in gate) return { error: gate.error };
+
+  const { data, error } = await gate.supabase.rpc("editor_reopen_topic", {
+    p_topic_id: topicId.data,
+    p_note: note.success ? (note.data ?? null) : null,
+  });
+  if (error) return { error: "Could not reopen topic for revision." };
+
+  revalidatePath("/admin/content");
+  return { ok: `Reopened as draft v${data}.` };
+}
+
+const icdLinksSchema = z.object({
+  topicId: z.uuid(),
+  rawLinks: z.string().max(2000),
+});
+
+export async function saveTopicIcdLinks(_: EditorialActionState, form: FormData): Promise<EditorialActionState> {
+  const parsed = icdLinksSchema.safeParse({
+    topicId: form.get("topicId"),
+    rawLinks: form.get("rawLinks") ?? "",
+  });
+  if (!parsed.success) return { error: "Invalid ICD link data." };
+
+  const gate = await requireEditorPermission("content.edit");
+  if ("error" in gate) return { error: gate.error };
+
+  const lines = parsed.data.rawLinks
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const entities: { key?: string; code?: string; title: string }[] = [];
+  for (const line of lines.slice(0, 20)) {
+    const [keyOrCode, codeOrTitle, maybeTitle] = line.split("|").map((s) => s.trim());
+    if (maybeTitle) {
+      if (!/^\d{1,12}(\/(unspecified|other))?$/.test(keyOrCode)) {
+        return { error: `Invalid WHO entity key: ${keyOrCode}` };
+      }
+      entities.push({ key: keyOrCode, code: codeOrTitle || undefined, title: maybeTitle });
+    } else if (codeOrTitle) {
+      if (/^\d{1,12}(\/(unspecified|other))?$/.test(keyOrCode)) {
+        entities.push({ key: keyOrCode, title: codeOrTitle });
+      } else {
+        entities.push({ code: keyOrCode, title: codeOrTitle });
+      }
+    } else {
+      return { error: "Use format: entityKey | code | title (one per line)." };
+    }
+  }
+
+  const { error } = await gate.supabase.rpc("editor_set_topic_icd", {
+    p_topic_id: parsed.data.topicId,
+    p_linked_icd: entities,
+  });
+  if (error) return { error: "Linked ICD entities can only be edited on draft or submitted topics." };
+
+  revalidatePath("/admin/content");
+  return { ok: `Saved ${entities.length} ICD-11 link(s).` };
+}

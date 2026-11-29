@@ -13,11 +13,12 @@ export default async function AdminContentPage() {
   if (!viewer || viewer.mode !== "signed-in" || (!canEdit && !canApprove)) notFound();
 
   const supabase = await createClient();
-  const [{ data: categories }, { data: topics }, { data: sections }, { data: refs }] = await Promise.all([
+  const [{ data: categories }, { data: topics }, { data: sections }, { data: refs }, { data: reviews }] = await Promise.all([
     supabase!.from("content_categories").select("id, slug, name").order("sort_order", { ascending: true }),
-    supabase!.from("topics").select("id, slug, title, summary, status, current_version, category_id").order("updated_at", { ascending: false }).limit(100),
+    supabase!.from("topics").select("id, slug, title, summary, status, current_version, category_id, linked_icd_entities").order("updated_at", { ascending: false }).limit(100),
     supabase!.from("topic_sections").select("topic_id, mode"),
     supabase!.from("topic_references").select("topic_id"),
+    supabase!.from("content_reviews").select("topic_id, version, from_status, to_status, note, created_at").order("created_at", { ascending: false }).limit(200),
   ]);
 
   const catList = (categories ?? []) as CategoryItem[];
@@ -36,6 +37,13 @@ export default async function AdminContentPage() {
     refCounts.set(r.topic_id, (refCounts.get(r.topic_id) ?? 0) + 1);
   }
 
+  const reviewsByTopic = new Map<string, EditorialTopic["reviews"]>();
+  for (const rev of reviews ?? []) {
+    const arr = reviewsByTopic.get(rev.topic_id) ?? [];
+    arr.push(rev);
+    reviewsByTopic.set(rev.topic_id, arr);
+  }
+
   const editorialTopics: EditorialTopic[] = (topics ?? []).map((t) => ({
     id: t.id,
     slug: t.slug,
@@ -47,6 +55,8 @@ export default async function AdminContentPage() {
     clinicalCount: clinicalCounts.get(t.id) ?? 0,
     academicCount: academicCounts.get(t.id) ?? 0,
     referenceCount: refCounts.get(t.id) ?? 0,
+    linkedIcd: Array.isArray(t.linked_icd_entities) ? (t.linked_icd_entities as EditorialTopic["linkedIcd"]) : [],
+    reviews: reviewsByTopic.get(t.id) ?? [],
   }));
 
   return (
