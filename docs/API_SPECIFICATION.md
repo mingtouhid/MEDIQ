@@ -74,6 +74,11 @@ Error shape (`success: false`, `data: null`):
 | `POST /api/v1/clinical/cases/[id]/{analyse,differential,formulation,document}` | Signed-in (`clinical.use`) | Runs `mediq-intelligence` (PII gate -> Layer 1 rules -> Layer 2 RAG/WHO -> Layer 3 provider with no-silent-downgrade -> citation verification) | [api-helpers.ts](../apps/web/src/lib/clinical/api-helpers.ts) |
 | `GET /api/v1/clinical/pathways` & `/[slug]` | Signed-in | Returns specialist-published Psychiatry clinical pathways (never drafts) | [pathways/route.ts](../apps/web/src/app/api/v1/clinical/pathways/route.ts) |
 | `GET /api/v1/ai/usage` | Signed-in | Returns caller's own `ai_runs` audit entries and token/cost totals | [ai/usage/route.ts](../apps/web/src/app/api/v1/ai/usage/route.ts) |
+| `GET /api/v1/drugs` & `/[slug]` | Signed-in / Preview | Lists/searches published Psychiatry drug monographs across 10 categories and retrieves full details | [drugs/route.ts](../apps/web/src/app/api/v1/drugs/route.ts) |
+| `POST /api/v1/drugs/safety-check` | Signed-in | Runs deterministic rule engine across duplicate therapy, interactions, QTc, serotonergic burden, ACB and organ caps | [safety-check/route.ts](../apps/web/src/app/api/v1/drugs/safety-check/route.ts) |
+| `GET /api/v1/tools` & `POST /scales/[slug]/score`, `POST /calculators/[slug]` | Signed-in | Deterministic rating-scale scoring (`scale_sessions`) and 9 tested medical calculators | [tools/route.ts](../apps/web/src/app/api/v1/tools/route.ts) |
+| `GET /api/v1/questions` & `POST /questions/[id]/attempt` | Signed-in | Server-graded MCQ/vignette engine (`submit_mcq_attempt` RPC + automatic Incorrect Notebook capture) | [questions/route.ts](../apps/web/src/app/api/v1/questions/route.ts) |
+| `GET / POST /api/v1/viva/sessions` & `POST /sessions/[id]/turn` | Signed-in | Adaptive Viva/OSCE/Short/Long case simulator evaluated via `mediq-intelligence` (`viva_examine`) | [viva/sessions/route.ts](../apps/web/src/app/api/v1/viva/sessions/route.ts) |
 
 *Note:* Existing M1 UI mutations (`signInWithPassword`, `sendMagicLink`, `signUp`, `completeOnboarding`, `updateProfile`, `requestErasure`, `createNote`, `deleteNote`) currently execute via Next.js Server Actions.
 

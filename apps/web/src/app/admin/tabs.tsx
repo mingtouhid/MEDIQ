@@ -20,6 +20,7 @@ export function AdminTabs({
     { href: "/admin", label: "Audit log", visible: canAudit },
     { href: "/admin/content", label: "Knowledge topics", visible: canEditContent },
     { href: "/admin/pathways", label: "Clinical pathways", visible: canEditContent },
+    { href: "/admin/drugs", label: "Drug monographs", visible: canEditContent },
     { href: "/admin/users", label: "Users & roles", visible: canManageRoles },
     { href: "/admin/requests", label: "Data requests", visible: canManageRoles },
     { href: "/admin/ai", label: "AI & safety", visible: canManageAi },

@@ -5,7 +5,7 @@ export type SearchItem = {
   label: string;
   hint: string;
   href: string;
-  source: "section" | "case" | "pathway" | "note" | "bookmark" | "knowledge" | "icd11";
+  source: "section" | "case" | "pathway" | "drug" | "tool" | "note" | "bookmark" | "knowledge" | "icd11";
 };
 
 export const staticCommands: SearchItem[] = [
@@ -18,6 +18,11 @@ export const staticCommands: SearchItem[] = [
   })),
   { id: "new-case", label: "New clinical case intake", hint: "Clinical", href: "/app/clinical/new", source: "section" },
   { id: "pathways", label: "12 Psychiatry pathways", hint: "Clinical", href: "/app/clinical/pathways", source: "section" },
+  { id: "drug-checker", label: "Medication safety engine", hint: "Drugs", href: "/app/drugs/checker", source: "section" },
+  { id: "calculators", label: "Psychiatric medical calculators", hint: "Tools", href: "/app/tools/calculators", source: "section" },
+  { id: "mse", label: "Digital MSE", hint: "Tools", href: "/app/tools/mse", source: "section" },
+  { id: "mcq", label: "MCQs & clinical vignettes", hint: "Learn", href: "/app/learn/mcq", source: "section" },
+  { id: "viva", label: "Viva & OSCE simulator", hint: "Learn", href: "/app/learn/viva", source: "section" },
   { id: "notes", label: "My notes", hint: "Workspace", href: "/app/workspace/notes", source: "section" },
   { id: "bookmarks", label: "Bookmarks", hint: "Workspace", href: "/app/workspace/bookmarks", source: "section" },
   { id: "profile", label: "Profile settings", hint: "Settings", href: "/app/settings/profile", source: "section" },

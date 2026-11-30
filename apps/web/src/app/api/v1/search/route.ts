@@ -39,6 +39,8 @@ export async function GET(request: NextRequest) {
   type TopicHit = { id: string; slug: string; title: string; summary: string };
   type CaseHit = { id: string; title: string; care_setting: string; chief_complaint: string };
   type PathwayHit = { id: string; slug: string; title: string; summary: string };
+  type DrugHit = { id: string; slug: string; generic_name: string; drug_class: string };
+  type ToolHit = { slug: string; kind: string; short_name: string; title: string };
 
   const workspacePromise: Promise<{
     notes: NoteHit[];
@@ -46,6 +48,8 @@ export async function GET(request: NextRequest) {
     topics: TopicHit[];
     cases: CaseHit[];
     pathways: PathwayHit[];
+    drugs: DrugHit[];
+    tools: ToolHit[];
   }> =
     supabase && viewer?.mode === "signed-in"
       ? Promise.all([
@@ -69,14 +73,28 @@ export async function GET(request: NextRequest) {
             .eq("status", "published")
             .textSearch("search_vector", q, { type: "websearch", config: "english" })
             .limit(5),
-        ]).then(([notesRes, bookmarksRes, topicsRes, casesRes, pathwaysRes]) => ({
+          supabase
+            .from("drugs")
+            .select("id, slug, generic_name, drug_class")
+            .eq("status", "published")
+            .ilike("generic_name", pattern)
+            .limit(5),
+          supabase
+            .from("clinical_tools")
+            .select("slug, kind, short_name, title")
+            .eq("is_active", true)
+            .ilike("title", pattern)
+            .limit(5),
+        ]).then(([notesRes, bookmarksRes, topicsRes, casesRes, pathwaysRes, drugsRes, toolsRes]) => ({
           notes: (notesRes.data ?? []) as NoteHit[],
           bookmarks: (bookmarksRes.data ?? []) as BookmarkHit[],
           topics: (topicsRes.data ?? []) as TopicHit[],
           cases: (casesRes.data ?? []) as CaseHit[],
           pathways: (pathwaysRes.data ?? []) as PathwayHit[],
+          drugs: (drugsRes.data ?? []) as DrugHit[],
+          tools: (toolsRes.data ?? []) as ToolHit[],
         }))
-      : Promise.resolve({ notes: [], bookmarks: [], topics: [], cases: [], pathways: [] });
+      : Promise.resolve({ notes: [], bookmarks: [], topics: [], cases: [], pathways: [], drugs: [], tools: [] });
 
   const icdPromise = searchIcd(q, 8)
     .then((hits) => ({ ok: true as const, hits }))
@@ -98,6 +116,29 @@ export async function GET(request: NextRequest) {
     hint: p.summary,
     href: `/app/clinical/pathways/${p.slug}`,
     source: "pathway",
+  }));
+
+  const drugHits: SearchItem[] = workspaceRes.drugs.map((d) => ({
+    id: `drug-${d.id}`,
+    label: d.generic_name,
+    hint: d.drug_class,
+    href: `/app/drugs/${d.slug}`,
+    source: "drug",
+  }));
+
+  const toolHits: SearchItem[] = workspaceRes.tools.map((t) => ({
+    id: `tool-${t.slug}`,
+    label: `${t.short_name} · ${t.title}`,
+    hint: "Psychiatry instrument",
+    href:
+      t.kind === "mse"
+        ? "/app/tools/mse"
+        : t.kind === "safety_plan"
+          ? "/app/tools/safety-plan"
+          : t.kind === "calculator"
+            ? "/app/tools/calculators"
+            : `/app/tools/scales/${t.slug}`,
+    source: "tool",
   }));
 
   const knowledgeHits: SearchItem[] = workspaceRes.topics.map((t) => ({
@@ -137,6 +178,6 @@ export async function GET(request: NextRequest) {
   return apiOk({
     query: q,
     icdAvailable: icdRes.ok,
-    results: [...sectionHits, ...caseHits, ...pathwayHits, ...knowledgeHits, ...noteHits, ...bookmarkHits, ...icdHits],
+    results: [...sectionHits, ...caseHits, ...pathwayHits, ...drugHits, ...toolHits, ...knowledgeHits, ...noteHits, ...bookmarkHits, ...icdHits],
   });
 }

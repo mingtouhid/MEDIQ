@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/page-header";
 import { BookmarkButton } from "@/components/workspace/bookmark-button";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { toggleTopicStudiedAction } from "@/app/app/learn/actions";
+import { Button } from "@/components/ui/button";
 
 type LinkedIcd = { key?: string; code?: string; title: string };
 
@@ -68,7 +70,7 @@ export default async function TopicDetailPage({ params, searchParams }: PageProp
         ? "academic"
         : "clinical";
 
-  const [{ data: sections }, { data: refRows }, { data: bookmarkRow }] = await Promise.all([
+  const [{ data: sections }, { data: refRows }, { data: bookmarkRow }, { data: studyRow }] = await Promise.all([
     supabase
       .from("topic_sections")
       .select("id, mode, section_key, title, body_markdown, sort_order")
@@ -84,6 +86,12 @@ export default async function TopicDetailPage({ params, searchParams }: PageProp
       .eq("owner_id", viewer.id)
       .eq("kind", "topic")
       .eq("ref", topic.slug)
+      .maybeSingle(),
+    supabase
+      .from("learning_topics")
+      .select("completed, time_spent_seconds")
+      .eq("user_id", viewer.id)
+      .eq("topic_id", topic.id)
       .maybeSingle(),
   ]);
 
@@ -127,6 +135,22 @@ export default async function TopicDetailPage({ params, searchParams }: PageProp
           revalidateTarget={`/app/knowledge/${topic.slug}`}
         />
       </div>
+
+      <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
+        <span className="text-muted">
+          Study tracker: <strong>{studyRow?.completed ? "Completed" : "In progress"}</strong> ·{" "}
+          {Math.round((studyRow?.time_spent_seconds ?? 0) / 60)} min logged
+        </span>
+        <form action={toggleTopicStudiedAction}>
+          <input type="hidden" name="topicId" value={topic.id} />
+          <input type="hidden" name="slug" value={topic.slug} />
+          <input type="hidden" name="completed" value="true" />
+          <input type="hidden" name="minutes" value="15" />
+          <Button type="submit" variant="secondary" className="min-h-9 px-3 text-xs">
+            {studyRow?.completed ? "Log +15m review" : "Mark studied (+15m)"}
+          </Button>
+        </form>
+      </Card>
 
       <div role="tablist" aria-label="Reading mode" className="mb-6 inline-grid grid-cols-2 rounded-xl border border-border bg-surface p-1">
         {(["clinical", "academic"] as const).map((m) => {

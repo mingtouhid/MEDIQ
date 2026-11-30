@@ -26,5 +26,8 @@
 | ai_sessions, ai_messages, ai_citations, ai_feedback | owner CRUD/insert | — | **no access** | owner only |
 | ai_runs, usage_records, safety_events | owner read/insert (redacted telemetry only) | — | `platform_admin` (`aal2`, `ai.manage`) | gateway server writes; admins resolve safety queue |
 | roles, permissions, role_permissions | read | read | read | migrations only |
+| drugs, drug_doses, drug_interactions, drug_contraindications, drug_monitoring, drug_references | read `published` only | — | `faculty_editor` (`aal2`) via `editor_review_drug` | migrations + MFA editorial review (`aal2`) |
+| clinical_tools, question_banks, questions, question_options (answer column hidden), question_explanations (after attempt) | read active/published only | — | `faculty_editor` (`aal2`) | migrations + `submit_mcq_attempt` server grading |
+| scale_sessions, user_attempts, learning_topics, revision_items, viva_sessions, viva_turns, learning_goals | full CRUD on own | — | **no access** | owner only (`scale_sessions` validates `case_id` ownership; `viva_turns` validates `session_id`) |
 
-Tested by `supabase/tests/001_rls_isolation.sql` (35 checks), `002_data_requests.sql` (12 checks), `003_preferences_and_admin_ops.sql` (13 checks), `004_knowledge_library.sql` (17 checks), `005_icd_intelligence.sql` (11 checks), and `006_clinical_intelligence.sql` (26 checks).
+Tested by `supabase/tests/001_rls_isolation.sql` (35 checks), `002_data_requests.sql` (12 checks), `003_preferences_and_admin_ops.sql` (13 checks), `004_knowledge_library.sql` (17 checks), `005_icd_intelligence.sql` (11 checks), `006_clinical_intelligence.sql` (26 checks), and `007_toolkit_pharma_learning.sql` (25 checks).

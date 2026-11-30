@@ -6,7 +6,28 @@ export type AiWorkflow =
   | "case_differential"
   | "case_formulation"
   | "case_document"
-  | "clinical_explain";
+  | "clinical_explain"
+  | "viva_examine";
+
+export const aiVivaRubricSchema = z.object({
+  factual_accuracy: z.number().int().min(1).max(5),
+  clinical_reasoning: z.number().int().min(1).max(5),
+  diagnostic_formulation: z.number().int().min(1).max(5),
+  management: z.number().int().min(1).max(5),
+  completeness: z.number().int().min(1).max(5),
+  communication: z.number().int().min(1).max(5),
+  organisation: z.number().int().min(1).max(5),
+});
+
+export const aiVivaTurnOutputSchema = z.object({
+  examiner_feedback: z.string().min(10).max(3000),
+  follow_up_question: z.string().min(5).max(1200),
+  difficulty_adjustment: z.enum(["increase", "maintain", "step_back"]).default("maintain"),
+  hint: z.string().max(600).nullable().optional(),
+  rubric_scores: aiVivaRubricSchema,
+  recommended_revision_topics: z.array(z.string().max(160)).max(6).default([]),
+  session_complete: z.boolean().default(false),
+});
 
 export type RegistryModelRow = {
   id: string;

@@ -8,6 +8,12 @@
 | M4 Tools + learning (v0.5) | 17–21 | MSE, scales, calculators, drugs, MCQ, viva, revision | Scoring tests 100% |
 | M5 Hardening + pilot (v1.0) | 22–26 | Security, load, accessibility, pilot | Release gate |
 
+## M4 Tools, Pharmacology & Learning (core implemented)
+- [x] Psychiatry Drug Monographs across all 10 Blueprint categories + curated pairwise & multi-drug deterministic Medication Safety Engine (`/app/drugs`, `/app/drugs/checker`, `/admin/drugs`)
+- [x] Digital MSE, Collaborative Suicide Safety Plan, 9 tested deterministic Medical Calculators (`/app/tools/calculators`), 9 open interactive Rating Scales (`CIWA-Ar`, `COWS`, `YMRS`, `MADRS`, `HAM-D 17`, `BPRS-18`, `AIMS`, `BARS`, `SAS`), and copyright-protected score tracking (`PANSS`, `MoCA`, `MMSE`)
+- [x] Postgraduate Learning Engine (`/app/learn`): server-graded MCQ/vignette bank (`submit_mcq_attempt` hiding answer keys pre-attempt), Incorrect-Question Notebook, SM-2 Spaced Repetition flashcards, Adaptive Viva/OSCE/Short-Long Case Simulator via `mediq-intelligence` (`viva_examine`), and topic study analytics
+- [ ] Institutional sign-off on copyrighted scale licences (PANSS, MoCA, MMSE) prior to full item enablement
+
 ## M3 Clinical AI (core implemented)
 - [x] Clinical Case Schema (`clinical_cases`, `case_findings` 5-state + provenance, `case_differentials`, `case_investigations`, `case_management_plans`, `clinical_documents` draft-first invariant) + 26 RLS isolation checks
 - [x] ADR-008 De-identification / PII Stripping Gate & Layer 1 Deterministic Clinical Safety Rules Engine (`evaluateClinicalRules`)
