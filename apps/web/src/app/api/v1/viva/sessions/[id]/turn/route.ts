@@ -4,6 +4,7 @@ import { deidentifyText } from "@/lib/ai/deidentify";
 import { evaluateVivaTurn } from "@/lib/ai/viva";
 import { apiError, apiOk } from "@/lib/api/response";
 import { getViewer } from "@/lib/auth";
+import { API_RATE_LIMITS, enforceApiRateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   if (!supabase || !viewer || viewer.mode !== "signed-in") {
     return apiError("unauthenticated", "Sign in required.", 401);
   }
+
+  const limited = enforceApiRateLimit(request, API_RATE_LIMITS.vivaTurn, viewer.id);
+  if (!limited.ok) return limited.response;
 
   const sessionId = z.string().uuid().safeParse((await context.params).id);
   if (!sessionId.success) return apiError("validation_error", "Invalid session identifier.", 400);

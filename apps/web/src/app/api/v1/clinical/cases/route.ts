@@ -3,6 +3,7 @@ import { apiError, apiOk } from "@/lib/api/response";
 import { requireClinicalApiContext } from "@/lib/clinical/api-helpers";
 import { createClinicalCaseRecord } from "@/lib/clinical/orchestrate";
 import { caseCreateSchema } from "@/lib/clinical/shared";
+import { API_RATE_LIMITS, enforceApiRateLimit } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,9 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const ctx = await requireClinicalApiContext();
   if (!ctx.ok) return ctx.response;
+
+  const limited = enforceApiRateLimit(request, API_RATE_LIMITS.clinicalCaseWrite, ctx.userId);
+  if (!limited.ok) return limited.response;
 
   let raw: unknown;
   try {

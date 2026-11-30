@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { API_RATE_LIMITS, enforceApiRateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -7,12 +8,15 @@ export const dynamic = "force-dynamic";
  * GET /api/v1/me/export: the signed-in user's own data as JSON (DPDP right of access).
  * Every query runs as the user, so RLS limits it to their own rows.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const supabase = await createClient();
   if (!supabase) return NextResponse.json({ error: { code: "preview_mode" } }, { status: 503 });
   const { data: c } = await supabase.auth.getClaims();
   const uid = c?.claims?.sub;
   if (!uid) return NextResponse.json({ error: { code: "unauthenticated" } }, { status: 401 });
+
+  const limited = enforceApiRateLimit(request, API_RATE_LIMITS.dataExport, uid);
+  if (!limited.ok) return limited.response;
 
   const [
     profile,

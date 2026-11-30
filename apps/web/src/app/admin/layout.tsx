@@ -39,6 +39,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         canManageRoles={canManageRoles}
         canManageAi={canManageAi}
         canEditContent={canEditContent}
+        canRunEval={canManageAi || canApprove}
       />
       <div className="mt-6">{children}</div>
     </AppShell>

@@ -25,8 +25,9 @@
    - All `SECURITY DEFINER` helpers reside in the unexposed `private` schema with `set search_path = ''`, explicit `auth.uid()` checks, and revoked `PUBLIC`/`anon` execute grants.
    - **Strict privacy wall:** Platform administrators CANNOT read users' private `notes`, `bookmarks`, or future `clinical_cases` / `ai_sessions`.
 
-4. **Transport, Browser & PWA Hardening:**
-   - Security headers in [next.config.ts](../apps/web/next.config.ts): `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security`, and `Cache-Control: private, no-store` on `/app/*` and `/api/*`.
+4. **Transport, Browser & API Hardening:**
+   - Security headers in [next.config.ts](../apps/web/next.config.ts): strict `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, `X-DNS-Prefetch-Control: off`, and `Cache-Control: private, no-store` on `/app/*`, `/admin/*`, `/onboarding/*`, `/auth/*`, and `/api/*`.
+   - Sliding-window API rate limiter ([rate-limit.ts](../apps/web/src/lib/security/rate-limit.ts)) returning HTTP `429` (`rate_limited`) with `Retry-After` and `X-RateLimit-*` headers on clinical AI, Viva, Pharmacology safety checker, Search, WHO ICD proxy, and DPDP data export endpoints.
    - Service worker ([sw.ts](../apps/web/src/app/sw.ts)) forces `NetworkOnly` for `/app`, `/admin`, `/onboarding`, `/auth`, `/api`, `*.supabase.*`, RSC requests, and document navigations.
    - Sign-out ([sign-out/route.ts](../apps/web/src/app/auth/sign-out/route.ts)) clears runtime Cache Storage, `sessionStorage`, and emits `Clear-Site-Data: "cache", "storage"`.
 

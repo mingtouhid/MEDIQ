@@ -4,6 +4,7 @@ import { apiError, apiOk } from "@/lib/api/response";
 import { getViewer } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { ICD_SOURCE, IcdError, normalizeRelease, searchIcd } from "@/lib/icd/client";
+import { API_RATE_LIMITS, enforceApiRateLimit } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,13 @@ export async function GET(request: NextRequest) {
   if (isSupabaseConfigured && !viewer) {
     return apiError("unauthenticated", "Sign in required.", 401);
   }
+
+  const limited = enforceApiRateLimit(
+    request,
+    API_RATE_LIMITS.icdProxy,
+    viewer?.mode === "signed-in" ? viewer.id : null,
+  );
+  if (!limited.ok) return limited.response;
 
   const parsed = querySchema.safeParse(request.nextUrl.searchParams.get("q") ?? "");
   if (!parsed.success) {

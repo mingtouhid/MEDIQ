@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { apiError, apiOk } from "@/lib/api/response";
 import { getViewer, hasPermission } from "@/lib/auth";
+import { API_RATE_LIMITS, enforceApiRateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { runCaseIntelligenceWorkflow } from "./orchestrate";
 import { DOC_TYPES, type ClinicalDocType } from "./shared";
@@ -42,6 +43,9 @@ export async function handleCaseWorkflowPost(
 ) {
   const ctx = await requireClinicalApiContext();
   if (!ctx.ok) return ctx.response;
+
+  const limited = enforceApiRateLimit(request, API_RATE_LIMITS.aiWorkflow, ctx.userId);
+  if (!limited.ok) return limited.response;
 
   const parsedId = uuidSchema.safeParse(caseIdRaw);
   if (!parsedId.success) {

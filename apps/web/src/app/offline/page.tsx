@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 /** Precached by the service worker and shown when a page cannot load offline. Contains no personal data. */
 export default function Offline() {
   return (
-    <div className="pt-safe pb-safe grid min-h-dvh place-items-center px-6 text-center">
+    <main className="pt-safe pb-safe grid min-h-dvh place-items-center px-6 text-center">
       <div className="max-w-sm">
         <div className="flex justify-center"><Logo /></div>
         <WifiOff aria-hidden className="mx-auto mt-10 size-10 text-muted" />
@@ -17,6 +17,6 @@ export default function Offline() {
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/app" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 text-sm font-medium text-on-accent">Try again</a>
       </div>
-    </div>
+    </main>
   );
 }

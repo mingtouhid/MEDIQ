@@ -9,11 +9,13 @@ export function AdminTabs({
   canManageRoles,
   canManageAi,
   canEditContent,
+  canRunEval,
 }: {
   canAudit: boolean;
   canManageRoles: boolean;
   canManageAi: boolean;
   canEditContent: boolean;
+  canRunEval?: boolean;
 }) {
   const pathname = usePathname();
   const tabs = [
@@ -24,6 +26,7 @@ export function AdminTabs({
     { href: "/admin/users", label: "Users & roles", visible: canManageRoles },
     { href: "/admin/requests", label: "Data requests", visible: canManageRoles },
     { href: "/admin/ai", label: "AI & safety", visible: canManageAi },
+    { href: "/admin/eval", label: "Eval & pilot", visible: Boolean(canRunEval) },
   ].filter((t) => t.visible);
 
   return (

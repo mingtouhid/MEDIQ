@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getViewer } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { IcdError, proxyWhoJson } from "@/lib/icd/client";
+import { API_RATE_LIMITS, enforceApiRateLimit } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,13 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/v1/icd/e
   if (isSupabaseConfigured && !viewer) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   }
+
+  const limited = enforceApiRateLimit(
+    request,
+    API_RATE_LIMITS.icdProxy,
+    viewer?.mode === "signed-in" ? viewer.id : null,
+  );
+  if (!limited.ok) return limited.response;
 
   const { path = [] } = await ctx.params;
   try {

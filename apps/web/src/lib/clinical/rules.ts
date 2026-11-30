@@ -310,11 +310,20 @@ export function evaluateClinicalRules(params: {
     });
   }
 
-  // 9. Acute agitation / aggression
-  const agitationFlag =
+  // 9. Acute agitation / aggression (respect explicit 'absent' toggle on aggression risk unless contradictory)
+  const explicitAggressionPresent =
     params.intake.risk_aggression_state === "present" ||
     hasExplicitPresentFinding(params.findings, /agitation|aggression|violence/i);
-  if (agitationFlag) {
+  const explicitAggressionAbsent =
+    params.intake.risk_aggression_state === "absent" &&
+    hasExplicitAbsentFinding(params.findings, /agitation|aggression|violen/i);
+  const agitationKeywords = explicitAggressionAbsent
+    ? []
+    : matchKeywords(positiveText, [
+        /\b(acute agitation|psychomotor agitation|severe aggression|imminent harm|imminent violence|violent threat|assaultive|throwing (?:chairs|objects)|physical violence)\b/i,
+      ]);
+
+  if (explicitAggressionPresent || agitationKeywords.length > 0) {
     suggestedIcdQueries.add("Agitation");
     alerts.push({
       code: "RF_AGITATION",
@@ -326,7 +335,7 @@ export function evaluateClinicalRules(params: {
       immediateChecks: [
         "Check capillary blood glucose, pulse oximetry and verbal de-escalation feasibility.",
       ],
-      matchedSignals: ["Acute agitation / violence risk marked present"],
+      matchedSignals: explicitAggressionPresent ? ["Acute agitation / violence risk marked present", ...agitationKeywords] : agitationKeywords,
       provenance: "deterministic_rule",
     });
   }

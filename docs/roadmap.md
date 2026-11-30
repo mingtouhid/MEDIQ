@@ -8,6 +8,14 @@
 | M4 Tools + learning (v0.5) | 17–21 | MSE, scales, calculators, drugs, MCQ, viva, revision | Scoring tests 100% |
 | M5 Hardening + pilot (v1.0) | 22–26 | Security, load, accessibility, pilot | Release gate |
 
+## M5 Hardening & Pilot Readiness (implemented)
+- [x] Browser/PWA security hardening (`Content-Security-Policy`, `Cross-Origin-Opener-Policy`, `X-DNS-Prefetch-Control: off`, explicit `Cache-Control: private, no-store` across `/app/*`, `/admin/*`, `/onboarding/*`, `/auth/*`, `/api/*`)
+- [x] Sliding-window API rate limiting (`rate-limit.ts`) returning structured HTTP `429` + `Retry-After` across AI, Viva, Search, ICD, Drug Safety, and DPDP export endpoints
+- [x] `public.eval_runs` MFA (`aal2`) ledger (`20261130120000_eval_and_hardening.sql`), `008_eval_and_hardening.sql` (13 systemic schema/RLS/SECURITY DEFINER checks), and interactive `/admin/eval` console executing real MEDIQ engines across 6 safety/clinical domains
+- [x] Automated Postgres 17 two-cluster backup & restore parity drill ([verify-backup-restore.sh](../supabase/tests/verify-backup-restore.sh), `pnpm test:backup`)
+- [x] Updated `/privacy` DPDP notice and pilot operations runbook ([OPERATIONS_AND_PILOT.md](OPERATIONS_AND_PILOT.md))
+- [ ] Pre-pilot external approvals: Indian privacy counsel sign-off, production SMTP sender (Resend/Brevo), Supabase PITR plan upgrade, leaked-password breach setting, institution PANSS/MoCA/MMSE licences, and commercial AI BAA/DPA
+
 ## M4 Tools, Pharmacology & Learning (core implemented)
 - [x] Psychiatry Drug Monographs across all 10 Blueprint categories + curated pairwise & multi-drug deterministic Medication Safety Engine (`/app/drugs`, `/app/drugs/checker`, `/admin/drugs`)
 - [x] Digital MSE, Collaborative Suicide Safety Plan, 9 tested deterministic Medical Calculators (`/app/tools/calculators`), 9 open interactive Rating Scales (`CIWA-Ar`, `COWS`, `YMRS`, `MADRS`, `HAM-D 17`, `BPRS-18`, `AIMS`, `BARS`, `SAS`), and copyright-protected score tracking (`PANSS`, `MoCA`, `MMSE`)

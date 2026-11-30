@@ -36,6 +36,9 @@
 ### 1.4 Build, Bundle & Security Gates (CI)
 - `pnpm lint` (ESLint 9 + `eslint-config-next`)
 - `pnpm typecheck` (`next typegen && tsc --noEmit`)
+- `pnpm test` (`vitest`: 11 test files covering env, ICD, API response, nav, search, clinical AI, calculators/scales/pharma/SRS, sliding-window rate limiter, and M5 clinical/safety evaluation benchmark)
+- `pnpm test:db` (152 SQL isolation checks across `001`–`008` verifying RLS on all `public` tables and zero `SECURITY DEFINER` in `public`)
+- `pnpm test:backup` (full two-cluster Postgres 17 `pg_dump` -> clean `pg_restore` -> full `001`–`008` parity suite)
 - `pnpm build` (`next build && serwist build serwist.config.mjs`)
 - Client bundle grep ensuring zero `sb_secret_` or `service_role` tokens ship to `.next/static`.
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiError, apiOk } from "@/lib/api/response";
 import { getViewer } from "@/lib/auth";
 import { evaluateRegimenSafety, type DrugInteractionRule, type DrugMonographSummary } from "@/lib/drugs/safety";
+import { API_RATE_LIMITS, enforceApiRateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,9 @@ export async function POST(request: NextRequest) {
   if (!supabase || !viewer || viewer.mode !== "signed-in") {
     return apiError("unauthenticated", "Sign in required.", 401);
   }
+
+  const limited = enforceApiRateLimit(request, API_RATE_LIMITS.drugSafetyCheck, viewer.id);
+  if (!limited.ok) return limited.response;
 
   let raw: unknown;
   try {
