@@ -1,0 +1,60 @@
+name: Supabase Keepalive Ping
+
+# Supabase Free plan pauses projects after 7 days of low Postgres activity.
+# This scheduled workflow pings Auth and hits Postgres via PostgREST every 3 days
+# (and runs direct `SELECT 1` via psql/Session Pooler when SUPABASE_DB_URL is set).
+
+on:
+  schedule:
+    - cron: "15 4 */3 * *" # Every 3 days at 09:45 IST (04:15 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: true
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ping Supabase Auth & PostgREST (Postgres executor heartbeat)
+        env:
+          SB_URL: ${{ vars.SUPABASE_URL || 'https://ijsraylifekvnfygtntn.supabase.co' }}
+          SB_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_K8v_ghh4mUsSh18HoHr4jA_72TPGk5Y' }}
+        run: |
+          set -euo pipefail
+
+          AUTH_CODE=$(curl -sS -o /tmp/auth_health.json -w "%{http_code}" \
+            -H "apikey: ${SB_KEY}" \
+            "${SB_URL}/auth/v1/health")
+          echo "Auth health HTTP: ${AUTH_CODE}"
+          cat /tmp/auth_health.json && echo ""
+          if [ "$AUTH_CODE" != "200" ]; then
+            echo "::error::Supabase Auth health check returned HTTP ${AUTH_CODE} (project may be paused or unreachable)."
+            exit 1
+          fi
+
+          # Triggers PostgREST -> Postgres role/privilege evaluation while keeping anon at zero table access (42501 / HTTP 401 or 200).
+          REST_CODE=$(curl -sS -o /tmp/rest_ping.json -w "%{http_code}" \
+            -H "apikey: ${SB_KEY}" \
+            "${SB_URL}/rest/v1/topics?limit=0")
+          echo "PostgREST Postgres heartbeat HTTP: ${REST_CODE}"
+          cat /tmp/rest_ping.json && echo ""
+          if [ "$REST_CODE" != "200" ] && [ "$REST_CODE" != "401" ]; then
+            echo "::error::Supabase PostgREST heartbeat returned unexpected HTTP ${REST_CODE}."
+            exit 1
+          fi
+
+      - name: Direct PostgreSQL SQL ping (when SUPABASE_DB_URL is configured)
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "${DB:-}" ]; then
+            echo "SUPABASE_DB_URL secret not set yet; direct psql ping skipped (Auth + PostgREST Postgres heartbeat already completed)."
+            exit 0
+          fi
+          psql "$DB" -v ON_ERROR_STOP=1 -c "select now() as utc_ping, current_database() as db;"

@@ -1,42 +1,60 @@
 name: Nightly database backup
 
 # The Supabase Free plan has no automatic backups. This job takes a nightly
-# logical backup (pg_dump) and stores it as a private workflow artifact for 7 days.
-# It also counts as activity, which helps keep a free project from pausing.
+# logical backup (`pg_dump` or `supabase db dump`) and stores it as a private
+# workflow artifact for 7 days. It also counts as database activity, helping
+# prevent a Free project from pausing due to inactivity.
 #
-# Setup: repo Settings -> Secrets and variables -> Actions -> New secret
-#   SUPABASE_DB_URL = the "Session pooler" connection string from
-#   Supabase dashboard -> Connect (includes your database password).
+# Required GitHub Actions Secret (repo Settings -> Secrets and variables -> Actions):
+#   Option A (Recommended): SUPABASE_DB_URL = "Session pooler" connection URI from
+#     Supabase Dashboard -> Connect (captures public, private and auth.users custom dumps).
+#   Option B: SUPABASE_ACCESS_TOKEN = Supabase Personal Access Token from
+#     Supabase Dashboard -> Account -> Access Tokens (runs `supabase db dump`).
 # Only use test or synthetic data while on the Free plan.
 
 on:
   schedule:
-    - cron: "30 20 * * *" # 02:00 IST
+    - cron: "30 20 * * *" # 02:00 IST daily
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: nightly-db-backup
+  cancel-in-progress: true
 
 jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Check secret
-        id: check
+      - uses: actions/checkout@v4
+
+      - name: Determine backup credential mode
+        id: mode
         env:
-          DB: ${{ secrets.SUPABASE_DB_URL }}
+          HAS_DB_URL: ${{ secrets.SUPABASE_DB_URL != '' }}
+          HAS_PAT: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
         run: |
-          if [ -z "$DB" ]; then echo "SUPABASE_DB_URL is not set; skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "$HAS_DB_URL" = "true" ]; then
+            echo "kind=pg_dump" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_PAT" = "true" ]; then
+            echo "kind=cli_dump" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Missing backup secret: configure SUPABASE_DB_URL (Session pooler URI) or SUPABASE_ACCESS_TOKEN in GitHub Actions Secrets so nightly backups can execute."
+            exit 1
+          fi
+
       - name: Install PostgreSQL 17 client
-        if: steps.check.outputs.skip != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-common
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y -qq postgresql-client-17
-      - name: Dump schema and data
-        if: steps.check.outputs.skip != 'true'
+
+      - name: Dump schema and data (pg_dump custom archive)
+        if: steps.mode.outputs.kind == 'pg_dump'
         env:
           DB: ${{ secrets.SUPABASE_DB_URL }}
         run: |
@@ -46,10 +64,34 @@ jobs:
             --schema=public --schema=private --format=custom --file="backup/mediq-$STAMP.dump"
           /usr/lib/postgresql/17/bin/pg_dump "$DB" --data-only --schema=auth --table=auth.users \
             --format=custom --file="backup/auth-users-$STAMP.dump"
+          /usr/lib/postgresql/17/bin/pg_restore --list "backup/mediq-$STAMP.dump" > /dev/null
+          /usr/lib/postgresql/17/bin/pg_restore --list "backup/auth-users-$STAMP.dump" > /dev/null
+          sha256sum backup/*.dump > backup/SHA256SUMS.txt
           ls -lh backup
+
+      - uses: actions/setup-node@v4
+        if: steps.mode.outputs.kind == 'cli_dump'
+        with:
+          node-version: 22
+
+      - name: Dump schema and data via Supabase CLI (fallback without DB password)
+        if: steps.mode.outputs.kind == 'cli_dump'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'ijsraylifekvnfygtntn' }}
+        run: |
+          mkdir -p backup
+          STAMP=$(date -u +%Y%m%dT%H%MZ)
+          npx --yes supabase@3.4.0 db dump --remote="$PROJECT_REF" --schema=public,private \
+            --file="backup/mediq-schema-$STAMP.sql"
+          npx --yes supabase@3.4.0 db dump --remote="$PROJECT_REF" --schema=public,private --data-only \
+            --file="backup/mediq-data-$STAMP.sql"
+          sha256sum backup/*.sql > backup/SHA256SUMS.txt
+          ls -lh backup
+
       - uses: actions/upload-artifact@v4
-        if: steps.check.outputs.skip != 'true'
         with:
           name: db-backup-${{ github.run_id }}
           path: backup/
           retention-days: 7
+          if-no-files-found: error

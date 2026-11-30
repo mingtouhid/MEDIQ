@@ -21,9 +21,11 @@
 
 ---
 
-## 2. Nightly Backup & Tested Disaster Recovery Procedure
+## 2. Nightly Backup, Anti-Pause Keepalive & Tested Disaster Recovery Procedure
 
-Nightly logical backups run via [.github/workflows/db-backup.yml](../.github/workflows/db-backup.yml) (`02:00 IST` / `20:30 UTC`) and upload encrypted private GitHub workflow artifacts retained for 7 days (`mediq-<stamp>.dump` for `--schema=public --schema=private` and `auth-users-<stamp>.dump` for `--data-only --schema=auth --table=auth.users`).
+Nightly logical backups run via [.github/workflows/db-backup.yml](../.github/workflows/db-backup.yml) (`02:00 IST` / `20:30 UTC`) using either `SUPABASE_DB_URL` (`pg_dump` custom archive verified with `pg_restore --list` + SHA-256 checksums) or `SUPABASE_ACCESS_TOKEN` (`supabase db dump`), uploading private workflow artifacts retained for 7 days.
+
+To additionally prevent Supabase Free-tier auto-pausing after 7 days of inactivity, [.github/workflows/supabase-keepalive.yml](../.github/workflows/supabase-keepalive.yml) pings Supabase Auth (`/auth/v1/health`) + PostgREST/Postgres (`/rest/v1/topics?limit=0`) every 3 days (and executes `select now()` directly via `psql` when `SUPABASE_DB_URL` is configured).
 
 ### Verified Recovery Gotcha (Caught by `verify-backup-restore.sh`)
 Because `pg_dump --schema=public --schema=private` excludes triggers attached to Supabase's `auth.users` table and cluster-wide `EVENT TRIGGER` definitions, **restoring into a fresh database MUST re-attach two database hooks immediately after `pg_restore`**:
