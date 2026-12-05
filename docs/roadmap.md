@@ -33,7 +33,7 @@
 - [ ] Specialist evaluation against 450-scenario evaluation dataset (M3/M5 gate)
 
 ## M1 remaining
-- [x] Connect a Supabase project (live, Mumbai) and deploy (https://mediq-epk8.vercel.app)
+- [x] Connect a Supabase project (live, Mumbai) and deploy (https://mediq-xh3v.vercel.app)
 - [x] MFA (TOTP) enrolment and step-up screen for privileged roles
 - [x] Profile editing, preferences, and data export/erasure request
 - [x] Workspace notes editing, bookmarks CRUD, and admin users/roles + data-request processing UI
