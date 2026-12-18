@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/page-header";
 import { inputClass } from "@/components/ui/auth-card";
@@ -27,38 +27,41 @@ export function DigitalMseForm({
   cases: Array<{ id: string; title: string }>;
   signedIn: boolean;
 }) {
-  const [title, setTitle] = useState("Digital MSE Assessment");
-  const [caseId, setCaseId] = useState("");
-  const [entries, setEntries] = useState<Record<string, { state: CaseFindingState; note: string }>>(() =>
-    Object.fromEntries(MSE_DOMAINS.map((d) => [d.key, { state: "not_assessed" as CaseFindingState, note: "" }])),
-  );
-  const [saveState, saveAction, pending] = useActionState<ToolSaveState, FormData>(saveToolSessionAction, {});
+  const [saveState, saveAction, pending] = useActionState<ToolSaveState, FormData>(async (prev, formData) => {
+    const entries: Record<string, { state: CaseFindingState; note: string }> = {};
+    let assessedCount = 0;
+    let unassessedCount = 0;
+    const summaryLines: string[] = [];
 
-  const assessedCount = Object.values(entries).filter((e) => e.state === "present" || e.state === "absent").length;
-  const unassessedCount = Object.values(entries).filter((e) => e.state === "not_assessed" || e.state === "unknown").length;
+    for (const d of MSE_DOMAINS) {
+      const rawState = String(formData.get(`state_${d.key}`) ?? "not_assessed") as CaseFindingState;
+      const note = String(formData.get(`note_${d.key}`) ?? "");
+      entries[d.key] = { state: rawState, note };
+      if (rawState === "present" || rawState === "absent") assessedCount += 1;
+      if (rawState === "not_assessed" || rawState === "unknown") unassessedCount += 1;
+      summaryLines.push(`${d.label}: [${rawState.toUpperCase()}]${note.trim() ? ` ${note.trim()}` : ""}`);
+    }
 
-  const summary = MSE_DOMAINS.map((d) => {
-    const e = entries[d.key];
-    return `${d.label}: [${e.state.toUpperCase()}]${e.note.trim() ? ` ${e.note.trim()}` : ""}`;
-  }).join("\n");
+    formData.set("toolSlug", "digital-mse");
+    formData.set("interpretation", `MSE recorded: ${assessedCount}/10 assessed (${unassessedCount} unassessed/unknown).`);
+    formData.set("severityBand", `${assessedCount}/10 domains assessed`);
+    formData.set("responsesJson", JSON.stringify(entries));
+    formData.set("notes", summaryLines.join("\n"));
+
+    return saveToolSessionAction(prev, formData);
+  }, {});
 
   return (
     <form action={saveAction} className="space-y-6">
-      <input type="hidden" name="toolSlug" value="digital-mse" />
-      <input type="hidden" name="interpretation" value={`MSE recorded: ${assessedCount}/10 assessed (${unassessedCount} unassessed/unknown).`} />
-      <input type="hidden" name="severityBand" value={`${assessedCount}/10 domains assessed`} />
-      <input type="hidden" name="responsesJson" value={JSON.stringify(entries)} />
-      <input type="hidden" name="notes" value={summary} />
-
       <Card>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="mse-title" className="mb-1 block text-xs font-medium text-muted">Anonymised MSE title</label>
-            <input id="mse-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} required />
+            <input id="mse-title" name="title" defaultValue="Digital MSE Assessment" className={inputClass} required />
           </div>
           <div>
             <label htmlFor="mse-case" className="mb-1 block text-xs font-medium text-muted">Attach to clinical case (optional)</label>
-            <select id="mse-case" name="caseId" value={caseId} onChange={(e) => setCaseId(e.target.value)} className={inputClass}>
+            <select id="mse-case" name="caseId" defaultValue="" className={inputClass}>
               <option value="">Personal Tools log only</option>
               {cases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
@@ -67,45 +70,33 @@ export function DigitalMseForm({
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {MSE_DOMAINS.map((d) => {
-          const item = entries[d.key];
-          return (
-            <Card key={d.key} className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold">{d.label}</h2>
-                <select
-                  value={item.state}
-                  aria-label={`State for ${d.label}`}
-                  onChange={(e) =>
-                    setEntries((prev) => ({
-                      ...prev,
-                      [d.key]: { ...prev[d.key], state: e.target.value as CaseFindingState },
-                    }))
-                  }
-                  className="h-9 rounded-lg border border-border bg-surface px-2 text-xs"
-                >
-                  <option value="not_assessed">Not assessed</option>
-                  <option value="present">Positive finding present</option>
-                  <option value="absent">Assessed normal / absent</option>
-                  <option value="unknown">Unknown / unable to assess</option>
-                  <option value="contradictory">Contradictory</option>
-                </select>
-              </div>
-              <textarea
-                rows={2}
-                placeholder={d.placeholder}
-                value={item.note}
-                onChange={(e) =>
-                  setEntries((prev) => ({
-                    ...prev,
-                    [d.key]: { ...prev[d.key], note: e.target.value },
-                  }))
-                }
-                className={`${inputClass} min-h-20 py-2 text-xs`}
-              />
-            </Card>
-          );
-        })}
+        {MSE_DOMAINS.map((d) => (
+          <Card key={d.key} className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">{d.label}</h2>
+              <select
+                name={`state_${d.key}`}
+                defaultValue="not_assessed"
+                aria-label={`State for ${d.label}`}
+                className="h-9 rounded-lg border border-border bg-surface px-2 text-xs"
+              >
+                <option value="not_assessed">Not assessed</option>
+                <option value="present">Positive finding present</option>
+                <option value="absent">Assessed normal / absent</option>
+                <option value="unknown">Unknown / unable to assess</option>
+                <option value="contradictory">Contradictory</option>
+              </select>
+            </div>
+            <textarea
+              name={`note_${d.key}`}
+              rows={2}
+              aria-label={`${d.label} notes`}
+              placeholder={d.placeholder}
+              defaultValue=""
+              className={`${inputClass} min-h-20 py-2 text-xs`}
+            />
+          </Card>
+        ))}
       </div>
 
       <Card>

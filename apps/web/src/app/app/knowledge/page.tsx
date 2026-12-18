@@ -31,24 +31,22 @@ export default async function KnowledgePage({ searchParams }: PageProps<"/app/kn
   let topics: TopicSummary[] = [];
 
   if (supabase && viewer?.mode === "signed-in") {
-    const { data: catRows } = await supabase
-      .from("content_categories")
-      .select("id, slug, name")
-      .order("sort_order", { ascending: true });
-    if (catRows && catRows.length > 0) categories = catRows;
-
-    const selectedCat = categories.find((c) => c.slug === activeCategory);
+    const catSelect = activeCategory ? "content_categories!inner(slug, name)" : "content_categories(slug, name)";
     let req = supabase
       .from("topics")
-      .select("id, slug, title, summary, current_version, published_at, next_review_at, content_categories(slug, name)")
+      .select(`id, slug, title, summary, current_version, published_at, next_review_at, ${catSelect}`)
       .eq("status", "published")
       .order("published_at", { ascending: false })
       .limit(50);
 
-    if (selectedCat?.id) req = req.eq("category_id", selectedCat.id);
+    if (activeCategory) req = req.eq("content_categories.slug", activeCategory);
     if (query.length >= 2) req = req.textSearch("search_vector", query, { type: "websearch", config: "english" });
 
-    const { data: topicRows } = await req;
+    const [{ data: catRows }, { data: topicRows }] = await Promise.all([
+      supabase.from("content_categories").select("id, slug, name").order("sort_order", { ascending: true }),
+      req,
+    ]);
+    if (catRows && catRows.length > 0) categories = catRows;
     topics = (topicRows ?? []) as unknown as TopicSummary[];
   }
 

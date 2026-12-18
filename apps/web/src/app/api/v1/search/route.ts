@@ -12,6 +12,7 @@ import { bookmarkHref, bookmarkKindLabels, type BookmarkKind } from "@/lib/works
 export const dynamic = "force-dynamic";
 
 const querySchema = z.string().trim().min(2, "Enter at least 2 characters.").max(100);
+const scopeSchema = z.enum(["all", "local", "icd"]).default("all");
 
 /**
  * GET /api/v1/search?q=...
@@ -36,11 +37,14 @@ export async function GET(request: NextRequest) {
   if (!parsed.success) {
     return apiError("validation_error", parsed.error.issues[0].message, 400);
   }
+  const scope = scopeSchema.catch("all").parse(request.nextUrl.searchParams.get("scope") ?? "all");
   const q = parsed.data;
   const pattern = `%${escapeIlike(q)}%`;
 
-  const sectionHits = filterStaticCommands(q).slice(0, 5);
-  const supabase = await createClient();
+  const includeLocal = scope !== "icd";
+  const includeIcd = scope !== "local";
+  const sectionHits = includeLocal ? filterStaticCommands(q).slice(0, 5) : [];
+  const supabase = includeLocal ? await createClient() : null;
 
   type NoteHit = { id: string; title: string };
   type BookmarkHit = { id: string; kind: BookmarkKind; ref: string; label: string };
@@ -59,7 +63,7 @@ export async function GET(request: NextRequest) {
     drugs: DrugHit[];
     tools: ToolHit[];
   }> =
-    supabase && viewer?.mode === "signed-in"
+    includeLocal && supabase && viewer?.mode === "signed-in"
       ? Promise.all([
           supabase.from("notes").select("id, title").ilike("title", pattern).order("updated_at", { ascending: false }).limit(5),
           supabase.from("bookmarks").select("id, kind, ref, label").ilike("label", pattern).order("created_at", { ascending: false }).limit(5),
@@ -104,9 +108,11 @@ export async function GET(request: NextRequest) {
         }))
       : Promise.resolve({ notes: [], bookmarks: [], topics: [], cases: [], pathways: [], drugs: [], tools: [] });
 
-  const icdPromise = searchIcd(q, 8)
-    .then((hits) => ({ ok: true as const, hits }))
-    .catch(() => ({ ok: false as const, hits: [] }));
+  const icdPromise = includeIcd
+    ? searchIcd(q, 8)
+        .then((hits) => ({ ok: true as const, hits }))
+        .catch(() => ({ ok: false as const, hits: [] }))
+    : Promise.resolve({ ok: true as const, hits: [] });
 
   const [workspaceRes, icdRes] = await Promise.all([workspacePromise, icdPromise]);
 

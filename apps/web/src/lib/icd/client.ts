@@ -51,6 +51,7 @@ export const ICD_SOURCE: "official" | "test" = hasCredentials ? "official" : "te
 const BASE = process.env.ICD_API_BASE ?? (hasCredentials ? OFFICIAL_SERVER : TEST_SERVER);
 
 let token: { value: string; expiresAt: number } | null = null;
+let inFlightToken: Promise<string | null> | null = null;
 
 export function normalizeRelease(raw?: string | null): IcdReleaseId {
   if (raw && (SUPPORTED_ICD_RELEASES as readonly string[]).includes(raw)) {
@@ -62,17 +63,25 @@ export function normalizeRelease(raw?: string | null): IcdReleaseId {
 async function getToken(): Promise<string | null> {
   if (!hasCredentials) return null;
   if (token && Date.now() < token.expiresAt) return token.value;
-  const basic = Buffer.from(`${process.env.ICD_CLIENT_ID}:${process.env.ICD_CLIENT_SECRET}`).toString("base64");
-  const res = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" },
-    body: "grant_type=client_credentials&scope=icdapi_access",
-    cache: "no-store",
+  if (inFlightToken) return inFlightToken;
+
+  inFlightToken = (async () => {
+    const basic = Buffer.from(`${process.env.ICD_CLIENT_ID}:${process.env.ICD_CLIENT_SECRET}`).toString("base64");
+    const res = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=client_credentials&scope=icdapi_access",
+      cache: "no-store",
+    });
+    if (!res.ok) throw new IcdError("auth_failed", `WHO token request failed (${res.status})`);
+    const json = (await res.json()) as { access_token: string; expires_in: number };
+    token = { value: json.access_token, expiresAt: Date.now() + (json.expires_in - 300) * 1000 };
+    return token.value;
+  })().finally(() => {
+    inFlightToken = null;
   });
-  if (!res.ok) throw new IcdError("auth_failed", `WHO token request failed (${res.status})`);
-  const json = (await res.json()) as { access_token: string; expires_in: number };
-  token = { value: json.access_token, expiresAt: Date.now() + (json.expires_in - 300) * 1000 };
-  return token.value;
+
+  return inFlightToken;
 }
 
 export class IcdError extends Error {

@@ -19,25 +19,24 @@ export default async function DrugMonographPage({ params }: PageProps<"/app/drug
   const supabase = await createClient();
   if (!supabase || viewer?.mode !== "signed-in") notFound();
 
-  const { data: drug } = await supabase
-    .from("drugs")
-    .select("*")
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle();
-
-  if (!drug) notFound();
-
-  const [dosesRes, ixRes, refRes, bmRes] = await Promise.all([
-    supabase.from("drug_doses").select("*").eq("drug_id", drug.id).order("sort_order"),
+  const [{ data: drug }, ixRes, bmRes] = await Promise.all([
+    supabase
+      .from("drugs")
+      .select("*, drug_doses(*), drug_references(*)")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle(),
     supabase.from("drug_interactions").select("*").or(`drug_a_slug.eq.${slug},drug_b_slug.eq.${slug}`),
-    supabase.from("drug_references").select("*").eq("drug_id", drug.id),
     supabase.from("bookmarks").select("id").eq("owner_id", viewer.id).eq("kind", "drug").eq("ref", slug).maybeSingle(),
   ]);
 
-  const doses = dosesRes.data ?? [];
+  if (!drug) notFound();
+
+  const doses = ((drug as { drug_doses?: Array<{ id: string; indication_population: string; starting_dose: string; titration_schedule: string; target_dose_range: string; max_daily_dose: string; sort_order?: number }> }).drug_doses ?? [])
+    .slice()
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const interactions = ixRes.data ?? [];
-  const references = refRes.data ?? [];
+  const references = ((drug as { drug_references?: Array<{ id: string; title: string; publisher: string; licence: string }> }).drug_references ?? []);
   const fmt = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 
   return (

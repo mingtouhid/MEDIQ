@@ -48,24 +48,23 @@ export default async function PathwayDetailPage({ params }: PageProps<"/app/clin
   let savedBookmark = false;
 
   if (supabase && viewer?.mode === "signed-in") {
-    const { data } = await supabase
-      .from("clinical_pathways")
-      .select("*")
-      .eq("slug", slug)
-      .eq("status", "published")
-      .maybeSingle();
-    pathway = (data as FullPathwayRow | null) ?? null;
-
-    if (pathway) {
-      const { data: bm } = await supabase
+    const [{ data }, { data: bm }] = await Promise.all([
+      supabase
+        .from("clinical_pathways")
+        .select("*")
+        .eq("slug", slug)
+        .eq("status", "published")
+        .maybeSingle(),
+      supabase
         .from("bookmarks")
         .select("id")
         .eq("owner_id", viewer.id)
         .eq("kind", "pathway")
-        .eq("ref", pathway.slug)
-        .maybeSingle();
-      savedBookmark = Boolean(bm);
-    }
+        .eq("ref", slug)
+        .maybeSingle(),
+    ]);
+    pathway = (data as FullPathwayRow | null) ?? null;
+    savedBookmark = Boolean(pathway && bm);
   }
 
   if (!pathway && !knownDirectoryEntry) notFound();

@@ -110,7 +110,7 @@ export function BottomNav({ showAdmin }: { showAdmin: boolean }) {
     <>
       <nav
         aria-label="Primary"
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur md:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface md:hidden"
       >
         <ul className="grid h-[var(--nav-h)] grid-cols-5">
           {primary.map((item) => {

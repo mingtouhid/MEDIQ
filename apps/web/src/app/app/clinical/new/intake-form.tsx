@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useDeferredValue, useMemo, useState } from "react";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { detectIdentifierWarnings } from "@/lib/ai/deidentify";
 import { AGE_BANDS, CASE_SETTINGS, SEX_OPTIONS, type CaseFindingState } from "@/lib/clinical/shared";
@@ -29,7 +29,13 @@ export function CaseIntakeForm({
   const [chief, setChief] = useState("");
   const [narrative, setNarrative] = useState("");
 
-  const piiWarnings = useMemo(() => detectIdentifierWarnings([title, chief, narrative]), [title, chief, narrative]);
+  const deferredTitle = useDeferredValue(title);
+  const deferredChief = useDeferredValue(chief);
+  const deferredNarrative = useDeferredValue(narrative);
+  const piiWarnings = useMemo(
+    () => detectIdentifierWarnings([deferredTitle, deferredChief, deferredNarrative]),
+    [deferredTitle, deferredChief, deferredNarrative],
+  );
 
   return (
     <form action={action} className="space-y-6">

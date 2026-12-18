@@ -47,10 +47,12 @@ export default async function TopicDetailPage({ params, searchParams }: PageProp
   const supabase = await createClient();
   if (!supabase || viewer?.mode !== "signed-in") notFound();
 
-  const [{ data: topic }, { data: prefRow }] = await Promise.all([
+  const [{ data: topic }, { data: prefRow }, { data: bookmarkRow }] = await Promise.all([
     supabase
       .from("topics")
-      .select("id, slug, title, summary, status, current_version, approved_at, published_at, next_review_at, linked_icd_entities, content_categories(slug, name)")
+      .select(
+        "id, slug, title, summary, status, current_version, approved_at, published_at, next_review_at, linked_icd_entities, content_categories(slug, name), topic_sections(id, mode, section_key, title, body_markdown, sort_order), topic_references(citation_note, section_key, clinical_references(id, title, publisher, source_type, publication_year, identifier, canonical_url, licence, evidence_level)), learning_topics(completed, time_spent_seconds)",
+      )
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle(),
@@ -58,6 +60,13 @@ export default async function TopicDetailPage({ params, searchParams }: PageProp
       .from("user_preferences")
       .select("default_knowledge_mode")
       .eq("user_id", viewer.id)
+      .maybeSingle(),
+    supabase
+      .from("bookmarks")
+      .select("id")
+      .eq("owner_id", viewer.id)
+      .eq("kind", "topic")
+      .eq("ref", slug)
       .maybeSingle(),
   ]);
 
@@ -70,34 +79,15 @@ export default async function TopicDetailPage({ params, searchParams }: PageProp
         ? "academic"
         : "clinical";
 
-  const [{ data: sections }, { data: refRows }, { data: bookmarkRow }, { data: studyRow }] = await Promise.all([
-    supabase
-      .from("topic_sections")
-      .select("id, mode, section_key, title, body_markdown, sort_order")
-      .eq("topic_id", topic.id)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("topic_references")
-      .select("citation_note, section_key, clinical_references(id, title, publisher, source_type, publication_year, identifier, canonical_url, licence, evidence_level)")
-      .eq("topic_id", topic.id),
-    supabase
-      .from("bookmarks")
-      .select("id")
-      .eq("owner_id", viewer.id)
-      .eq("kind", "topic")
-      .eq("ref", topic.slug)
-      .maybeSingle(),
-    supabase
-      .from("learning_topics")
-      .select("completed, time_spent_seconds")
-      .eq("user_id", viewer.id)
-      .eq("topic_id", topic.id)
-      .maybeSingle(),
-  ]);
-
-  const allSections = (sections ?? []) as SectionRow[];
+  const allSections = (
+    ((topic as unknown as { topic_sections?: SectionRow[] }).topic_sections ?? [])
+  ).slice().sort((a, b) => a.sort_order - b.sort_order);
   const visibleSections = allSections.filter((s) => s.mode === activeMode);
-  const references = ((refRows ?? []) as unknown as RefRow[]).filter((r) => r.clinical_references);
+  const references = (
+    ((topic as unknown as { topic_references?: RefRow[] }).topic_references ?? [])
+  ).filter((r) => r.clinical_references);
+  const studyRows = (topic as unknown as { learning_topics?: Array<{ completed: boolean; time_spent_seconds: number }> }).learning_topics;
+  const studyRow = Array.isArray(studyRows) ? studyRows[0] : studyRows ?? null;
   const linkedIcd = Array.isArray(topic.linked_icd_entities) ? (topic.linked_icd_entities as LinkedIcd[]) : [];
   const category = (topic.content_categories as unknown as { slug: string; name: string } | null);
   const fmt = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });

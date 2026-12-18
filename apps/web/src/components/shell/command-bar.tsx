@@ -27,34 +27,41 @@ export function CommandBar() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
-  const [remoteState, setRemoteState] = useState<{
+  const [localState, setLocalState] = useState<{
     query: string;
     results: SearchItem[];
-    icdAvailable: boolean;
   } | null>(null);
-  const [loadingQuery, setLoadingQuery] = useState<string | null>(null);
+  const [icdState, setIcdState] = useState<{
+    query: string;
+    results: SearchItem[];
+    available: boolean;
+  } | null>(null);
+  const [localLoadingQuery, setLocalLoadingQuery] = useState<string | null>(null);
+  const [icdLoadingQuery, setIcdLoadingQuery] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const staticMatches = useMemo(() => filterStaticCommands(query), [query]);
   const trimmed = query.trim();
-  const activeRemote = open && trimmed.length >= 2 && remoteState?.query === trimmed ? remoteState : null;
-  const loading = open && trimmed.length >= 2 && loadingQuery === trimmed;
-  const icdNotice = activeRemote && !activeRemote.icdAvailable ? "WHO ICD-11 search is temporarily unavailable." : null;
+  const activeLocal = open && trimmed.length >= 2 && localState?.query === trimmed ? localState : null;
+  const activeIcd = open && trimmed.length >= 2 && icdState?.query === trimmed ? icdState : null;
+  const loading = open && trimmed.length >= 2 && (localLoadingQuery === trimmed || icdLoadingQuery === trimmed);
+  const icdNotice = activeIcd && !activeIcd.available ? "WHO ICD-11 search is temporarily unavailable." : null;
 
   const results = useMemo(() => {
     if (trimmed.length < 2) return staticMatches;
-    const remoteResults = activeRemote?.results ?? [];
+    const localResults = activeLocal?.results ?? [];
+    const icdResults = activeIcd?.results ?? [];
     const seen = new Set<string>();
     const combined: SearchItem[] = [];
-    for (const item of [...staticMatches, ...remoteResults]) {
+    for (const item of [...staticMatches, ...localResults, ...icdResults]) {
       if (!seen.has(item.id)) {
         seen.add(item.id);
         combined.push(item);
       }
     }
     return combined;
-  }, [trimmed, staticMatches, activeRemote]);
+  }, [trimmed, staticMatches, activeLocal, activeIcd]);
 
   const activeIndex = results.length === 0 ? 0 : Math.min(index, results.length - 1);
 
@@ -62,8 +69,10 @@ export function CommandBar() {
     setOpen(false);
     setQuery("");
     setIndex(0);
-    setRemoteState(null);
-    setLoadingQuery(null);
+    setLocalState(null);
+    setIcdState(null);
+    setLocalLoadingQuery(null);
+    setIcdLoadingQuery(null);
     returnFocusRef.current?.focus();
   }, []);
 
@@ -90,14 +99,49 @@ export function CommandBar() {
 
     const controller = new AbortController();
     const q = trimmed;
-    const timer = window.setTimeout(async () => {
-      setLoadingQuery(q);
+    const encoded = encodeURIComponent(q);
+
+    // Query local Supabase workspace & knowledge fast without waiting for the external WHO API.
+    const localTimer = window.setTimeout(async () => {
+      setLocalLoadingQuery(q);
       try {
-        const res = await fetch(`/api/v1/search?q=${encodeURIComponent(q)}`, {
+        const res = await fetch(`/api/v1/search?q=${encoded}&scope=local`, {
           signal: controller.signal,
         });
         if (!res.ok) {
-          setRemoteState({ query: q, results: [], icdAvailable: true });
+          setLocalState({ query: q, results: [] });
+          return;
+        }
+        const json = (await res.json()) as {
+          success: boolean;
+          data?: { results: SearchItem[] };
+        };
+        if (json.success && json.data) {
+          setLocalState({
+            query: q,
+            results: json.data.results.filter((r) => r.source !== "section" && r.source !== "icd11"),
+          });
+        }
+      } catch (err) {
+        if ((err as { name?: string }).name !== "AbortError") {
+          setLocalState({ query: q, results: [] });
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLocalLoadingQuery((prev) => (prev === q ? null : prev));
+        }
+      }
+    }, 140);
+
+    // Slightly longer debounce for WHO ICD-11 so fast typing does not trigger intermediate upstream calls.
+    const icdTimer = window.setTimeout(async () => {
+      setIcdLoadingQuery(q);
+      try {
+        const res = await fetch(`/api/v1/search?q=${encoded}&scope=icd`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          setIcdState({ query: q, results: [], available: true });
           return;
         }
         const json = (await res.json()) as {
@@ -105,25 +149,26 @@ export function CommandBar() {
           data?: { results: SearchItem[]; icdAvailable: boolean };
         };
         if (json.success && json.data) {
-          setRemoteState({
+          setIcdState({
             query: q,
-            results: json.data.results.filter((r) => r.source !== "section"),
-            icdAvailable: json.data.icdAvailable,
+            results: json.data.results.filter((r) => r.source === "icd11"),
+            available: json.data.icdAvailable,
           });
         }
       } catch (err) {
         if ((err as { name?: string }).name !== "AbortError") {
-          setRemoteState({ query: q, results: [], icdAvailable: false });
+          setIcdState({ query: q, results: [], available: false });
         }
       } finally {
         if (!controller.signal.aborted) {
-          setLoadingQuery((prev) => (prev === q ? null : prev));
+          setIcdLoadingQuery((prev) => (prev === q ? null : prev));
         }
       }
-    }, 220);
+    }, 300);
 
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(localTimer);
+      window.clearTimeout(icdTimer);
       controller.abort();
     };
   }, [open, trimmed]);

@@ -14,6 +14,23 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured) return response; // preview mode: no auth, no data
 
+  const path = request.nextUrl.pathname;
+  const isProtected = PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+
+  // Skip initializing Supabase Auth when there is no session cookie on the request.
+  if (!hasAuthCookie) {
+    if (isProtected) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/sign-in";
+      url.search = `?next=${encodeURIComponent(path)}`;
+      return NextResponse.redirect(url);
+    }
+    return response;
+  }
+
   const supabase = createServerClient(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL!,
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -32,9 +49,8 @@ export async function updateSession(request: NextRequest) {
   // getClaims() verifies the JWT signature (asymmetric keys, ADR-004).
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
-  const path = request.nextUrl.pathname;
 
-  if (!signedIn && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
+  if (!signedIn && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/sign-in";
     url.search = `?next=${encodeURIComponent(path)}`;

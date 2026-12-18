@@ -41,11 +41,37 @@ export default async function IcdEntityPage({
   const k = key.join("/");
   if (!isValidKey(k)) notFound();
 
-  let entity;
-  try {
-    entity = await getIcdEntity(k, release);
-  } catch (e) {
-    if (e instanceof IcdError && e.code === "not_found") notFound();
+  const userMetaPromise = Promise.all([getViewer(), createClient()]).then(async ([viewer, supabase]) => {
+    if (!supabase || viewer?.mode !== "signed-in") {
+      return { viewer, bookmarked: false, sessions: [] as CodingSessionSummary[] };
+    }
+    const [{ data: bm }, { data: sess }] = await Promise.all([
+      supabase
+        .from("bookmarks")
+        .select("id")
+        .eq("owner_id", viewer.id)
+        .eq("kind", "icd_entity")
+        .eq("ref", k)
+        .maybeSingle(),
+      supabase
+        .from("icd_coding_sessions")
+        .select("id, title, release_id")
+        .order("updated_at", { ascending: false })
+        .limit(30),
+    ]);
+    return { viewer, bookmarked: Boolean(bm), sessions: (sess ?? []) as CodingSessionSummary[] };
+  });
+
+  const [entityResult, userMeta] = await Promise.all([
+    getIcdEntity(k, release).then(
+      (data) => ({ ok: true as const, data }),
+      (error: unknown) => ({ ok: false as const, error }),
+    ),
+    userMetaPromise,
+  ]);
+
+  if (!entityResult.ok) {
+    if (entityResult.error instanceof IcdError && entityResult.error.code === "not_found") notFound();
     return (
       <Card className="max-w-3xl">
         <p role="alert" className="text-sm">The WHO ICD service could not be reached. Please try again shortly.</p>
@@ -54,29 +80,8 @@ export default async function IcdEntityPage({
     );
   }
 
-  const viewer = await getViewer();
-  const supabase = await createClient();
-  let bookmarked = false;
-  let sessions: CodingSessionSummary[] = [];
-
-  if (supabase && viewer?.mode === "signed-in") {
-    const [{ data: bm }, { data: sess }] = await Promise.all([
-      supabase
-        .from("bookmarks")
-        .select("id")
-        .eq("owner_id", viewer.id)
-        .eq("kind", "icd_entity")
-        .eq("ref", entity.key)
-        .maybeSingle(),
-      supabase
-        .from("icd_coding_sessions")
-        .select("id, title, release_id")
-        .order("updated_at", { ascending: false })
-        .limit(30),
-    ]);
-    bookmarked = Boolean(bm);
-    sessions = (sess ?? []) as CodingSessionSummary[];
-  }
+  const entity = entityResult.data;
+  const { viewer, bookmarked, sessions } = userMeta;
   const bookmarkLabel = (entity.code ? `${entity.code} ${entity.title}` : entity.title).slice(0, 200);
 
   return (

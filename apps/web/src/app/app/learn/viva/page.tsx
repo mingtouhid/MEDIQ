@@ -11,26 +11,21 @@ export default async function LearnVivaPage() {
   const supabase = await createClient();
   const signedIn = viewer?.mode === "signed-in" && Boolean(supabase);
 
-  let sessions: VivaSessionItem[] = [];
+  const sessions: VivaSessionItem[] = [];
   const turnsBySession: Record<string, VivaTurnItem[]> = {};
 
   if (signedIn && supabase) {
     const { data: sRows } = await supabase
       .from("viva_sessions")
-      .select("*")
+      .select("*, viva_turns(*)")
       .order("started_at", { ascending: false })
       .limit(20);
-    sessions = (sRows ?? []) as VivaSessionItem[];
 
-    if (sessions.length > 0) {
-      const { data: tRows } = await supabase
-        .from("viva_turns")
-        .select("*")
-        .in("session_id", sessions.map((s) => s.id))
-        .order("turn_index", { ascending: true });
-      for (const turn of (tRows ?? []) as VivaTurnItem[]) {
-        turnsBySession[turn.session_id] = turnsBySession[turn.session_id] ?? [];
-        turnsBySession[turn.session_id].push(turn);
+    for (const row of (sRows ?? []) as Array<VivaSessionItem & { viva_turns?: VivaTurnItem[] }>) {
+      const { viva_turns: turns, ...session } = row;
+      sessions.push(session);
+      if (turns && turns.length > 0) {
+        turnsBySession[session.id] = turns.slice().sort((a, b) => a.turn_index - b.turn_index);
       }
     }
   }

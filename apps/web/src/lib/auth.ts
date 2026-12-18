@@ -59,17 +59,17 @@ export async function requireViewer() {
 }
 
 /** Does the signed-in user have a verified authenticator? */
-export async function hasVerifiedFactor(): Promise<boolean> {
+export const hasVerifiedFactor = cache(async (): Promise<boolean> => {
   const supabase = await createClient();
   if (!supabase) return false;
   const { data } = await supabase.auth.mfa.listFactors();
   return (data?.totp ?? []).length > 0;
-}
+});
 
 /** Server-side permission check backed by the database function private.has_permission. */
-export async function hasPermission(permission: string): Promise<boolean> {
+export const hasPermission = cache(async (permission: string): Promise<boolean> => {
   const supabase = await createClient();
   if (!supabase) return false;
   const { data, error } = await supabase.rpc("has_permission", { perm: permission });
   return !error && data === true;
-}
+});

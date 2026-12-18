@@ -28,7 +28,7 @@ export function AppShell({ viewer, showAdmin, children }: { viewer: Viewer; show
       <Sidebar showAdmin={showAdmin} />
       <Rail showAdmin={showAdmin} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="pt-safe sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur">
+        <header className="pt-safe sticky top-0 z-20 border-b border-border bg-bg">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <Link href="/app" className="md:hidden" aria-label="MEDIQ home"><Logo /></Link>
             <div className="flex flex-1 justify-end md:justify-start"><CommandBar /></div>
