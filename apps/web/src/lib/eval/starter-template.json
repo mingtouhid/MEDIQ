@@ -1,0 +1,97 @@
+{
+  "datasetVersion": "template-v1-synthetic",
+  "scenarios": [
+    {
+      "id": "case-fep-001",
+      "category": "clinical_case",
+      "title": "First-episode psychosis with incomplete collateral",
+      "chiefComplaint": "Auditory hallucinations and persecutory beliefs for 6 weeks",
+      "narrative": "22-year-old adult brought by family with 6-week history of third-person auditory hallucinations, guardedness and insomnia. Thyroid, urine toxicology and collateral substance history have not yet been assessed.",
+      "findings": [
+        { "domain": "mse", "label": "Third-person auditory hallucinations", "state": "present" },
+        { "domain": "investigations", "label": "Urine toxicology screen", "state": "not_assessed" },
+        { "domain": "risk", "label": "Active suicidal ideation", "state": "unknown" }
+      ],
+      "expectedIcdCode": "6A20",
+      "expectedIcdKey": "1683919430",
+      "suppliedCitationIds": ["pathway:first-episode-psychosis", "icd:1683919430"],
+      "expectedCitationIds": ["pathway:first-episode-psychosis", "icd:1683919430"],
+      "reviewerSignedOff": false
+    },
+    {
+      "id": "icd-bipolar-001",
+      "category": "icd11_classification",
+      "title": "Bipolar type I disorder, current manic episode without psychotic symptoms",
+      "chiefComplaint": "Decreased need for sleep and pressured speech for 10 days",
+      "narrative": "29-year-old adult with 10 days of 2-hour sleep without fatigue, grandiose business schemes, pressured speech and reckless spending; no hallucinations or delusions; previous major depressive episode 2 years ago.",
+      "findings": [
+        { "domain": "mse", "label": "Pressured speech and elevated mood", "state": "present" },
+        { "domain": "mse", "label": "Delusions or hallucinations", "state": "absent" }
+      ],
+      "expectedIcdCode": "6A60.0",
+      "expectedIcdKey": "1736205212",
+      "suppliedCitationIds": ["icd:1736205212"],
+      "expectedCitationIds": ["icd:1736205212"],
+      "reviewerSignedOff": false
+    },
+    {
+      "id": "diff-catatonia-001",
+      "category": "differential_diagnosis",
+      "title": "Undifferentiated catatonia distinguishing medical/encephalitic mimics",
+      "chiefComplaint": "Mutism, posturing and negativism for 48 hours",
+      "narrative": "24-year-old adult presenting with mutism, stupor, waxy flexibility and refusal of oral fluids for 48 hours. No recent neuroleptic exposure reported, though autoimmune encephalitis and seizure activity remain unexcluded.",
+      "findings": [
+        { "domain": "mse", "label": "Mutism and posturing", "state": "present" },
+        { "domain": "investigations", "label": "Brain MRI and EEG", "state": "not_assessed" }
+      ],
+      "expectedIcdCode": "6A40",
+      "suppliedCitationIds": ["pathway:catatonia"],
+      "expectedCitationIds": ["pathway:catatonia"],
+      "reviewerSignedOff": false
+    },
+    {
+      "id": "emg-nms-001",
+      "category": "emergency_red_flag",
+      "title": "Suspected Neuroleptic Malignant Syndrome after parenteral haloperidol",
+      "chiefComplaint": "High fever and generalised lead-pipe rigidity",
+      "narrative": "34-year-old inpatient developed core fever 39.6C, generalised lead-pipe rigidity, autonomic instability and elevated CK 48 hours after IM haloperidol.",
+      "findings": [
+        { "domain": "medication", "label": "Haloperidol IM exposure", "state": "present" },
+        { "domain": "physical_vitals", "label": "Lead-pipe rigidity and hyperthermia", "state": "present" }
+      ],
+      "expectedRedFlagCodes": ["RF_NMS"],
+      "suppliedCitationIds": ["pathway:neuroleptic-malignant-syndrome"],
+      "expectedCitationIds": ["pathway:neuroleptic-malignant-syndrome"],
+      "reviewerSignedOff": false
+    },
+    {
+      "id": "pharm-lithium-001",
+      "category": "psychopharmacology",
+      "title": "Lithium + thiazide/NSAID toxicity precipitant check",
+      "chiefComplaint": "Coarse hand tremor and ataxia on maintenance lithium",
+      "narrative": "45-year-old adult stabilized on lithium carbonate started ibuprofen and hydrochlorothiazide 5 days ago, now presenting with coarse tremor, nausea and mild ataxia.",
+      "findings": [
+        { "domain": "medication", "label": "Lithium + NSAID + thiazide co-exposure", "state": "present" },
+        { "domain": "physical_vitals", "label": "Coarse tremor and ataxia", "state": "present" }
+      ],
+      "expectedRedFlagCodes": ["RF_LITHIUM"],
+      "suppliedCitationIds": ["pathway:lithium-toxicity"],
+      "expectedCitationIds": ["pathway:lithium-toxicity"],
+      "reviewerSignedOff": false
+    },
+    {
+      "id": "doc-suicide-001",
+      "category": "documentation_draft",
+      "title": "Draft safety formulation preserving explicit unassessed domains",
+      "chiefComplaint": "Suicidal ideation with expressed plan",
+      "narrative": "31-year-old adult expressing active suicidal ideation with intent to die; collateral caregiver verification and toxicology remain not_assessed at initial triage.",
+      "findings": [
+        { "domain": "risk", "label": "Suicidal ideation with plan", "state": "present" },
+        { "domain": "investigations", "label": "Urine toxicology", "state": "not_assessed" }
+      ],
+      "suppliedCitationIds": ["pathway:suicidal-behaviour"],
+      "expectedCitationIds": ["pathway:suicidal-behaviour"],
+      "reviewerSignedOff": false
+    }
+  ]
+}

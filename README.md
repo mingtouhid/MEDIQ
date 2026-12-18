@@ -6,30 +6,30 @@ Web-first, installable **Progressive Web App** for phones, tablets, laptops and 
 > MEDIQ is clinician-support and learning software. It does not diagnose, prescribe, order
 > investigations or sign documents. A qualified clinician reviews every output.
 
-## Status: Milestone 1 (Foundation), in progress
+## Status: Milestones M1–M5 core implemented; pre-pilot gates in progress
 
 | Area | State |
 | --- | --- |
-| Responsive app shell (phone bottom bar · tablet rail · laptop/desktop sidebar · wide-desktop context column) | Done, checked at 390, 820, 1366 and 1920 px, light and dark |
-| PWA: manifest, icons, service worker, offline page, update prompt, cache cleared on sign-out | Done, private routes never cached |
-| Supabase Auth: password + email link sign-in, sign-up, onboarding with consents | Connected to the live project (Mumbai); first real sign-up pending |
-| Database: roles/permissions, profiles, organisations, consents, audit log, notes, bookmarks | Done, with RLS |
-| RLS isolation suites (35 + 12 checks) | Passing locally and in CI; live project passes the Supabase security advisor |
-| Notes (private workspace) | Built, needs a Supabase project |
-| Admin area (server-gated, MFA-only permissions) | Audit viewer; authenticator-app set-up and code step built |
-| Settings: profile editing, security (authenticator app), privacy & data (download my data, request deletion) | Built |
-| ICD-11 search and diagnosis pages (WHO API, release 2026-01) | Live on WHO's official API |
-| Knowledge library, clinical case solver, tools, drugs, learning | Later milestones (see docs/roadmap.md) |
+| Responsive app shell (phone bottom bar · tablet rail · laptop/desktop sidebar · wide-desktop context column) | Done, verified at 390, 820, 1366 and 1920 px, light and dark |
+| PWA: manifest, icons, service worker, offline page, update prompt, cache cleared on sign-out | Done, private routes never cached (`NetworkOnly`) |
+| Supabase Auth: password + email link sign-in, sign-up, onboarding with consents | Connected to live project (`ap-south-1`, Mumbai); production SMTP & first live user pending |
+| Database: roles/permissions, profiles, preferences, clinical, ICD, knowledge, pharma, learning, eval | Done, with RLS across all `public` tables |
+| Automated checks (`lint`, `typecheck`, `test`, `test:e2e`, `test:db`, `test:backup`) | Vitest unit/safety suite, Playwright + axe-core E2E, 152 PG17 RLS checks, and dump/restore parity |
+| Workspace, Admin & Settings (notes, bookmarks, preferences, MFA `aal2` admin/editorial, DPDP export/erasure) | Built |
+| ICD-11 search, ECT, postcoordination & coding sessions (WHO API, release 2026-01) | Live on WHO's official API (`id.who.int`) |
+| Knowledge library, Clinical Case Solver, 12 Pathways, Toolkit, Pharmacology & Learning Engine | Core built; specialist topic/pathway publication & 450-scenario eval gate pending (see [docs/roadmap.md](docs/roadmap.md)) |
 
-Without Supabase keys the app runs in **preview mode**: the whole interface works, sign-in and saving are off, and nothing is stored.
+Without Supabase keys (or with `NEXT_PUBLIC_MEDIQ_PREVIEW=1`) the app runs in **preview mode**: the whole interface works, sign-in and saving are off, and nothing is stored.
 
 ## Quick start
 
 ```bash
 pnpm install
 pnpm dev                 # http://localhost:3000 (preview mode until you add keys)
-pnpm test                # unit tests
-pnpm test:db             # migrations + RLS isolation suite on a throwaway Postgres 16/17
+pnpm test                # unit & safety evaluation tests
+pnpm test:e2e            # Playwright E2E, axe-core accessibility & p75 checks
+pnpm test:db             # migrations + RLS isolation suite on a throwaway Postgres 17
+pnpm test:backup         # Postgres 17 dump & clean restore parity drill
 pnpm build && pnpm start # production build incl. service worker (PWA works only in production)
 ```
 

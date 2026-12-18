@@ -39,6 +39,39 @@ jobs:
             echo "A Supabase secret / service_role key was found in the browser bundle." && exit 1
           fi
 
+  e2e:
+    name: E2E & Accessibility (Playwright + axe-core)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Build preview app for E2E
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_MEDIQ_PREVIEW: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+          GIT_SHA: ${{ github.sha }}
+      - name: Run Playwright E2E, Axe & p75 suite
+        run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_SKIP_BUILD: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
   database:
     name: Database (migrations + RLS isolation suite)
     runs-on: ubuntu-latest

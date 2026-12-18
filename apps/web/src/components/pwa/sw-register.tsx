@@ -13,8 +13,14 @@ export function ServiceWorkerRegistration() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     let reloading = false;
+    // Ignore the initial claim when no controller existed yet; only reload when updating an existing controller.
+    let hasController = Boolean(navigator.serviceWorker.controller);
 
     const onControllerChange = () => {
+      if (!hasController) {
+        hasController = true;
+        return;
+      }
       if (reloading) return;
       reloading = true;
       window.location.reload();

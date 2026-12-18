@@ -10,6 +10,9 @@
     "lint": "pnpm --filter web lint",
     "typecheck": "pnpm --filter web typecheck",
     "test": "pnpm --filter web test",
+    "test:e2e": "pnpm --filter web test:e2e",
+    "eval:dataset": "pnpm --filter web exec node scripts/eval-dataset.mjs",
+    "eval:ai": "pnpm --filter web exec node scripts/eval-ai.mjs",
     "test:db": "bash supabase/tests/run-local.sh",
     "test:backup": "bash supabase/tests/verify-backup-restore.sh"
   }

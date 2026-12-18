@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import { Card } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/auth-card";
@@ -17,6 +17,26 @@ import {
   submitTopicForReview,
   type EditorialActionState,
 } from "./actions";
+
+export type EditorialSection = {
+  mode: "clinical" | "academic";
+  section_key: string;
+  title: string;
+  body_markdown: string;
+  sort_order: number;
+};
+
+export type EditorialReference = {
+  title: string;
+  publisher: string;
+  source_type: string;
+  publication_year: number | null;
+  identifier: string | null;
+  canonical_url: string | null;
+  licence: string;
+  citation_note: string | null;
+  section_key: string | null;
+};
 
 export function NewTopicForm({ categories }: { categories: CategoryItem[] }) {
   const [state, action, pending] = useActionState<EditorialActionState, FormData>(createTopicDraft, {});
@@ -57,9 +77,12 @@ export type EditorialTopic = {
   status: string;
   current_version: number;
   categoryName: string;
+  isOwnDraft: boolean;
   clinicalCount: number;
   academicCount: number;
   referenceCount: number;
+  sections: EditorialSection[];
+  references: EditorialReference[];
   linkedIcd: { key?: string; code?: string; title: string }[];
   reviews: { version: number; from_status: string; to_status: string; note: string | null; created_at: string }[];
 };
@@ -88,6 +111,9 @@ export function TopicEditorialCard({
     .map((e) => [e.key ?? "", e.code ?? "", e.title].filter(Boolean).join(" | "))
     .join("\n");
 
+  const clinicalSections = topic.sections.filter((s) => s.mode === "clinical");
+  const academicSections = topic.sections.filter((s) => s.mode === "academic");
+
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -95,6 +121,9 @@ export function TopicEditorialCard({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent-strong capitalize">{topic.status}</span>
             <span className="text-muted">{topic.categoryName} · v{topic.current_version}</span>
+            {topic.isOwnDraft && (
+              <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">Authored by you</span>
+            )}
           </div>
           <h3 className="mt-2 text-base font-semibold">{topic.title}</h3>
           <p className="mt-1 text-sm text-muted">{topic.summary}</p>
@@ -117,6 +146,65 @@ export function TopicEditorialCard({
 
       {expanded && (
         <div className="mt-5 space-y-6 border-t border-border pt-5">
+          {/* Submission Content & Citation Review */}
+          <div className="space-y-4 rounded-xl border border-border bg-surface-2/40 p-4">
+            <h4 className="text-sm font-semibold">Submission Content &amp; Citation Preview</h4>
+            {topic.sections.length === 0 ? (
+              <p className="text-xs text-muted">No sections authored yet.</p>
+            ) : (
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div>
+                  <p className="text-xs font-semibold text-muted uppercase">Clinical mode ({clinicalSections.length})</p>
+                  <div className="mt-2 space-y-2">
+                    {clinicalSections.map((s) => (
+                      <div key={`c-${s.section_key}`} className="rounded-lg border border-border bg-surface p-3 text-xs">
+                        <p className="font-semibold">
+                          {s.title} <span className="font-mono text-[11px] text-muted">({s.section_key})</span>
+                        </p>
+                        <p className="mt-1 whitespace-pre-wrap text-muted">{s.body_markdown}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-muted uppercase">Academic mode ({academicSections.length})</p>
+                  <div className="mt-2 space-y-2">
+                    {academicSections.length === 0 ? (
+                      <p className="text-xs text-muted">No academic sections added.</p>
+                    ) : (
+                      academicSections.map((s) => (
+                        <div key={`a-${s.section_key}`} className="rounded-lg border border-border bg-surface p-3 text-xs">
+                          <p className="font-semibold">
+                            {s.title} <span className="font-mono text-[11px] text-muted">({s.section_key})</span>
+                          </p>
+                          <p className="mt-1 whitespace-pre-wrap text-muted">{s.body_markdown}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div>
+              <p className="text-xs font-semibold text-muted uppercase">Attached references ({topic.references.length})</p>
+              {topic.references.length === 0 ? (
+                <p className="mt-1 text-xs text-muted">No references attached yet.</p>
+              ) : (
+                <ul className="mt-1.5 space-y-1 text-xs">
+                  {topic.references.map((ref, idx) => (
+                    <li key={idx} className="rounded-lg border border-border bg-surface px-3 py-2">
+                      <strong>{ref.title}</strong> · {ref.publisher}
+                      {ref.publication_year ? ` (${ref.publication_year})` : ""} · <em>{ref.licence}</em>
+                      {ref.identifier ? ` · ${ref.identifier}` : ""}
+                      {ref.citation_note ? ` — ${ref.citation_note}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
           {editable && (
             <div className="grid gap-6 xl:grid-cols-2">
               <form action={secAction} className="space-y-3 rounded-xl border border-border p-4">
@@ -124,8 +212,9 @@ export function TopicEditorialCard({
                 <h4 className="text-sm font-semibold">Add or update section</h4>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs text-muted">Mode</label>
+                    <label htmlFor={`topic-mode-${topic.id}`} className="mb-1 block text-xs text-muted">Mode</label>
                     <select
+                      id={`topic-mode-${topic.id}`}
                       name="mode"
                       value={sectionMode}
                       onChange={(e) => setSectionMode(e.target.value as "clinical" | "academic")}
@@ -136,8 +225,8 @@ export function TopicEditorialCard({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-muted">Section key</label>
-                    <select name="sectionKey" className={inputClass}>
+                    <label htmlFor={`topic-sec-key-${topic.id}`} className="mb-1 block text-xs text-muted">Section key</label>
+                    <select id={`topic-sec-key-${topic.id}`} name="sectionKey" className={inputClass}>
                       {sectionChoices.map((s) => (
                         <option key={s.key} value={s.key}>{s.title}</option>
                       ))}
@@ -145,10 +234,24 @@ export function TopicEditorialCard({
                   </div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-[1fr_90px]">
-                  <input name="title" placeholder="Section heading" maxLength={120} className={inputClass} required />
+                  <input
+                    name="title"
+                    aria-label="Section heading"
+                    placeholder="Section heading"
+                    maxLength={120}
+                    className={inputClass}
+                    required
+                  />
                   <input name="sortOrder" type="number" min={0} max={100} defaultValue={1} aria-label="Sort order" className={inputClass} />
                 </div>
-                <textarea name="bodyMarkdown" rows={4} placeholder="Author curated, verifiable content…" className={`${inputClass} min-h-28 py-2`} required />
+                <textarea
+                  name="bodyMarkdown"
+                  aria-label="Section markdown content"
+                  rows={4}
+                  placeholder="Author curated, verifiable content…"
+                  className={`${inputClass} min-h-28 py-2`}
+                  required
+                />
                 {secState.error && <p role="alert" className="text-xs text-danger">{secState.error}</p>}
                 {secState.ok && <p role="status" className="text-xs text-accent-strong">{secState.ok}</p>}
                 <Button type="submit" disabled={secPending}>{secPending ? "Saving…" : "Save section"}</Button>
@@ -157,10 +260,22 @@ export function TopicEditorialCard({
               <form action={refAction} className="space-y-3 rounded-xl border border-border p-4">
                 <input type="hidden" name="topicId" value={topic.id} />
                 <h4 className="text-sm font-semibold">Attach verified reference</h4>
-                <input name="title" placeholder="Source title (guideline, textbook, paper)" className={inputClass} required />
+                <input
+                  name="title"
+                  aria-label="Reference source title"
+                  placeholder="Source title (guideline, textbook, paper)"
+                  className={inputClass}
+                  required
+                />
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <input name="publisher" placeholder="Publisher / society" className={inputClass} required />
-                  <select name="sourceType" className={inputClass}>
+                  <input
+                    name="publisher"
+                    aria-label="Reference publisher"
+                    placeholder="Publisher / society"
+                    className={inputClass}
+                    required
+                  />
+                  <select name="sourceType" aria-label="Reference source type" className={inputClass}>
                     <option value="guideline">Guideline</option>
                     <option value="official_classification">Official classification</option>
                     <option value="review">Systematic review</option>
@@ -170,12 +285,27 @@ export function TopicEditorialCard({
                   </select>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <input name="publicationYear" type="number" min={1900} max={2100} placeholder="Year" className={inputClass} />
-                  <input name="identifier" placeholder="DOI / ISBN / URI" className={inputClass} />
+                  <input
+                    name="publicationYear"
+                    aria-label="Publication year"
+                    type="number"
+                    min={1900}
+                    max={2100}
+                    placeholder="Year"
+                    className={inputClass}
+                  />
+                  <input name="identifier" aria-label="DOI, ISBN, or URI" placeholder="DOI / ISBN / URI" className={inputClass} />
                 </div>
-                <input name="canonicalUrl" placeholder="https://… (optional)" className={inputClass} />
-                <input name="licence" defaultValue="Verify publisher terms" placeholder="Licence / permission basis" className={inputClass} required />
-                <input name="citationNote" placeholder="Section / page note (optional)" className={inputClass} />
+                <input name="canonicalUrl" aria-label="Canonical URL" placeholder="https://… (optional)" className={inputClass} />
+                <input
+                  name="licence"
+                  aria-label="Licence or permission basis"
+                  defaultValue="Verify publisher terms"
+                  placeholder="Licence / permission basis"
+                  className={inputClass}
+                  required
+                />
+                <input name="citationNote" aria-label="Section or page citation note" placeholder="Section / page note (optional)" className={inputClass} />
                 {refState.error && <p role="alert" className="text-xs text-danger">{refState.error}</p>}
                 {refState.ok && <p role="status" className="text-xs text-accent-strong">{refState.ok}</p>}
                 <Button type="submit" disabled={refPending}>{refPending ? "Attaching…" : "Attach reference"}</Button>
@@ -185,11 +315,27 @@ export function TopicEditorialCard({
                 <input type="hidden" name="topicId" value={topic.id} />
                 <h4 className="text-sm font-semibold">Linked WHO ICD-11 entities</h4>
                 <p className="text-xs text-muted">One per line: <code className="text-[11px]">entityKey | code | title</code> (e.g. <code className="text-[11px]">1683919430 | 6A20 | Schizophrenia</code>).</p>
-                <textarea name="rawLinks" rows={3} defaultValue={defaultIcdText} className={`${inputClass} min-h-20 py-2 font-mono text-xs`} />
+                <textarea
+                  name="rawLinks"
+                  aria-label="Linked WHO ICD-11 entities"
+                  rows={3}
+                  defaultValue={defaultIcdText}
+                  className={`${inputClass} min-h-20 py-2 font-mono text-xs`}
+                />
                 {icdState.error && <p role="alert" className="text-xs text-danger">{icdState.error}</p>}
                 {icdState.ok && <p role="status" className="text-xs text-accent-strong">{icdState.ok}</p>}
                 <Button type="submit" variant="secondary" disabled={icdPending}>{icdPending ? "Saving…" : "Save ICD-11 links"}</Button>
               </form>
+            </div>
+          )}
+
+          {canApprove && topic.status === "submitted" && topic.isOwnDraft && (
+            <div className="flex items-start gap-2 rounded-xl border border-warning/30 bg-[var(--st-unknown-bg)]/45 p-3 text-xs text-[var(--st-unknown)]">
+              <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <p>
+                Independent peer review recommended (CLINICAL_GOVERNANCE.md): you authored this draft, so have a second{" "}
+                <code className="font-mono">faculty_editor</code> verify sections and citations before publication.
+              </p>
             </div>
           )}
 

@@ -3,6 +3,7 @@ import { ClipboardCheck, DatabaseZap } from "lucide-react";
 import { Card } from "@/components/ui/page-header";
 import { getViewer, hasPermission } from "@/lib/auth";
 import { runMediqEvaluationSuite, type EvalDomainMetric } from "@/lib/eval/runner";
+import starterTemplate from "@/lib/eval/starter-template.json";
 import { createClient } from "@/lib/supabase/server";
 import { EvalConsole } from "./eval-console";
 
@@ -36,6 +37,7 @@ export default async function AdminEvalPage() {
     .limit(20);
 
   const initialReport = runMediqEvaluationSuite("mediq-m5-core-safety");
+  const starterTemplateJson = JSON.stringify(starterTemplate, null, 2);
   const fmt = new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -44,7 +46,7 @@ export default async function AdminEvalPage() {
 
   return (
     <div className="space-y-6">
-      <EvalConsole initialReport={initialReport} />
+      <EvalConsole initialReport={initialReport} starterTemplateJson={starterTemplateJson} />
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>

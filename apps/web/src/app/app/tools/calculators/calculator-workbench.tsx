@@ -174,16 +174,16 @@ export function CalculatorWorkbench({
           {active === "qtc" && (
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs text-muted">QT interval (ms)</label>
-                <input type="number" value={qtMs} onChange={(e) => setQtMs(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-qt-ms" className="mb-1 block text-xs text-muted">QT interval (ms)</label>
+                <input id="calc-qt-ms" type="number" value={qtMs} onChange={(e) => setQtMs(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Heart rate (bpm)</label>
-                <input type="number" value={hrBpm} onChange={(e) => setHrBpm(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-hr-bpm" className="mb-1 block text-xs text-muted">Heart rate (bpm)</label>
+                <input id="calc-hr-bpm" type="number" value={hrBpm} onChange={(e) => setHrBpm(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Sex cutoff</label>
-                <select value={sex} onChange={(e) => setSex(e.target.value as "female" | "male")} className={inputClass}>
+                <label htmlFor="calc-qtc-sex" className="mb-1 block text-xs text-muted">Sex cutoff</label>
+                <select id="calc-qtc-sex" value={sex} onChange={(e) => setSex(e.target.value as "female" | "male")} className={inputClass}>
                   <option value="female">Female (&gt;= 470 ms prolonged)</option>
                   <option value="male">Male (&gt;= 450 ms prolonged)</option>
                 </select>
@@ -194,23 +194,23 @@ export function CalculatorWorkbench({
           {active === "renal" && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-muted">Age (years &gt;= 18)</label>
-                <input type="number" value={age} onChange={(e) => setAge(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-renal-age" className="mb-1 block text-xs text-muted">Age (years &gt;= 18)</label>
+                <input id="calc-renal-age" type="number" value={age} onChange={(e) => setAge(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Sex</label>
-                <select value={sex} onChange={(e) => setSex(e.target.value as "female" | "male")} className={inputClass}>
+                <label htmlFor="calc-renal-sex" className="mb-1 block text-xs text-muted">Sex</label>
+                <select id="calc-renal-sex" value={sex} onChange={(e) => setSex(e.target.value as "female" | "male")} className={inputClass}>
                   <option value="female">Female</option>
                   <option value="male">Male</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Serum creatinine (mg/dL)</label>
-                <input type="number" step="0.01" value={scr} onChange={(e) => setScr(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-renal-scr" className="mb-1 block text-xs text-muted">Serum creatinine (mg/dL)</label>
+                <input id="calc-renal-scr" type="number" step="0.01" value={scr} onChange={(e) => setScr(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Weight (kg)</label>
-                <input type="number" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-renal-weight" className="mb-1 block text-xs text-muted">Weight (kg)</label>
+                <input id="calc-renal-weight" type="number" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputClass} />
               </div>
             </div>
           )}
@@ -218,12 +218,12 @@ export function CalculatorWorkbench({
           {active === "bmi" && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-muted">Weight (kg)</label>
-                <input type="number" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-bmi-weight" className="mb-1 block text-xs text-muted">Weight (kg)</label>
+                <input id="calc-bmi-weight" type="number" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Height (cm)</label>
-                <input type="number" step="0.1" value={height} onChange={(e) => setHeight(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-bmi-height" className="mb-1 block text-xs text-muted">Height (cm)</label>
+                <input id="calc-bmi-height" type="number" step="0.1" value={height} onChange={(e) => setHeight(e.target.value)} className={inputClass} />
               </div>
             </div>
           )}
@@ -231,8 +231,8 @@ export function CalculatorWorkbench({
           {active === "dose_adjustment" && (
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs text-muted">Psychotropic agent</label>
-                <select value={adjAgent} onChange={(e) => setAdjAgent(e.target.value as typeof adjAgent)} className={inputClass}>
+                <label htmlFor="calc-adj-agent" className="mb-1 block text-xs text-muted">Psychotropic agent</label>
+                <select id="calc-adj-agent" value={adjAgent} onChange={(e) => setAdjAgent(e.target.value as typeof adjAgent)} className={inputClass}>
                   <option value="lithium">Lithium</option>
                   <option value="risperidone">Risperidone</option>
                   <option value="venlafaxine">Venlafaxine</option>
@@ -242,12 +242,12 @@ export function CalculatorWorkbench({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">CrCl (mL/min)</label>
-                <input type="number" value={crclInput} onChange={(e) => setCrclInput(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-adj-crcl" className="mb-1 block text-xs text-muted">CrCl (mL/min)</label>
+                <input id="calc-adj-crcl" type="number" value={crclInput} onChange={(e) => setCrclInput(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Hepatic status</label>
-                <select value={hepatic} onChange={(e) => setHepatic(e.target.value as typeof hepatic)} className={inputClass}>
+                <label htmlFor="calc-adj-hepatic" className="mb-1 block text-xs text-muted">Hepatic status</label>
+                <select id="calc-adj-hepatic" value={hepatic} onChange={(e) => setHepatic(e.target.value as typeof hepatic)} className={inputClass}>
                   <option value="none">Preserved</option>
                   <option value="mild_moderate">Mild–Moderate</option>
                   <option value="severe">Severe / Cirrhosis</option>
@@ -259,12 +259,12 @@ export function CalculatorWorkbench({
           {active === "corrected_calcium" && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-muted">Total serum Ca2+ (mg/dL)</label>
-                <input type="number" step="0.1" value={caVal} onChange={(e) => setCaVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ca" className="mb-1 block text-xs text-muted">Total serum Ca2+ (mg/dL)</label>
+                <input id="calc-ca" type="number" step="0.1" value={caVal} onChange={(e) => setCaVal(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Serum Albumin (g/dL)</label>
-                <input type="number" step="0.1" value={albVal} onChange={(e) => setAlbVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ca-alb" className="mb-1 block text-xs text-muted">Serum Albumin (g/dL)</label>
+                <input id="calc-ca-alb" type="number" step="0.1" value={albVal} onChange={(e) => setAlbVal(e.target.value)} className={inputClass} />
               </div>
             </div>
           )}
@@ -272,20 +272,20 @@ export function CalculatorWorkbench({
           {active === "anion_gap" && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-muted">Na+ (mEq/L)</label>
-                <input type="number" value={naVal} onChange={(e) => setNaVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ag-na" className="mb-1 block text-xs text-muted">Na+ (mEq/L)</label>
+                <input id="calc-ag-na" type="number" value={naVal} onChange={(e) => setNaVal(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Cl- (mEq/L)</label>
-                <input type="number" value={clVal} onChange={(e) => setClVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ag-cl" className="mb-1 block text-xs text-muted">Cl- (mEq/L)</label>
+                <input id="calc-ag-cl" type="number" value={clVal} onChange={(e) => setClVal(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">HCO3- (mEq/L)</label>
-                <input type="number" value={hco3Val} onChange={(e) => setHco3Val(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ag-hco3" className="mb-1 block text-xs text-muted">HCO3- (mEq/L)</label>
+                <input id="calc-ag-hco3" type="number" value={hco3Val} onChange={(e) => setHco3Val(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Albumin (g/dL, optional)</label>
-                <input type="number" step="0.1" value={albVal} onChange={(e) => setAlbVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ag-alb" className="mb-1 block text-xs text-muted">Albumin (g/dL, optional)</label>
+                <input id="calc-ag-alb" type="number" step="0.1" value={albVal} onChange={(e) => setAlbVal(e.target.value)} className={inputClass} />
               </div>
             </div>
           )}
@@ -293,16 +293,16 @@ export function CalculatorWorkbench({
           {active === "abg" && (
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs text-muted">Arterial pH</label>
-                <input type="number" step="0.01" value={phVal} onChange={(e) => setPhVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-abg-ph" className="mb-1 block text-xs text-muted">Arterial pH</label>
+                <input id="calc-abg-ph" type="number" step="0.01" value={phVal} onChange={(e) => setPhVal(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">PaCO2 (mmHg)</label>
-                <input type="number" step="0.5" value={paco2Val} onChange={(e) => setPaco2Val(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-abg-paco2" className="mb-1 block text-xs text-muted">PaCO2 (mmHg)</label>
+                <input id="calc-abg-paco2" type="number" step="0.5" value={paco2Val} onChange={(e) => setPaco2Val(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">HCO3- (mmol/L)</label>
-                <input type="number" step="0.5" value={hco3Val} onChange={(e) => setHco3Val(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-abg-hco3" className="mb-1 block text-xs text-muted">HCO3- (mmol/L)</label>
+                <input id="calc-abg-hco3" type="number" step="0.5" value={hco3Val} onChange={(e) => setHco3Val(e.target.value)} className={inputClass} />
               </div>
             </div>
           )}
@@ -310,16 +310,16 @@ export function CalculatorWorkbench({
           {active === "electrolytes" && (
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs text-muted">Na+ (mmol/L)</label>
-                <input type="number" step="0.5" value={naVal} onChange={(e) => setNaVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ely-na" className="mb-1 block text-xs text-muted">Na+ (mmol/L)</label>
+                <input id="calc-ely-na" type="number" step="0.5" value={naVal} onChange={(e) => setNaVal(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">K+ (mmol/L)</label>
-                <input type="number" step="0.1" value={kVal} onChange={(e) => setKVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ely-k" className="mb-1 block text-xs text-muted">K+ (mmol/L)</label>
+                <input id="calc-ely-k" type="number" step="0.1" value={kVal} onChange={(e) => setKVal(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Mg2+ (mg/dL)</label>
-                <input type="number" step="0.1" value={mgVal} onChange={(e) => setMgVal(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-ely-mg" className="mb-1 block text-xs text-muted">Mg2+ (mg/dL)</label>
+                <input id="calc-ely-mg" type="number" step="0.1" value={mgVal} onChange={(e) => setMgVal(e.target.value)} className={inputClass} />
               </div>
             </div>
           )}
@@ -327,8 +327,9 @@ export function CalculatorWorkbench({
           {active === "equivalents" && (
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs text-muted">Class</label>
+                <label htmlFor="calc-eq-mode" className="mb-1 block text-xs text-muted">Class</label>
                 <select
+                  id="calc-eq-mode"
                   value={eqMode}
                   onChange={(e) => {
                     const next = e.target.value as typeof eqMode;
@@ -342,8 +343,8 @@ export function CalculatorWorkbench({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Agent</label>
-                <select value={eqAgent} onChange={(e) => setEqAgent(e.target.value)} className={inputClass}>
+                <label htmlFor="calc-eq-agent" className="mb-1 block text-xs text-muted">Agent</label>
+                <select id="calc-eq-agent" value={eqAgent} onChange={(e) => setEqAgent(e.target.value)} className={inputClass}>
                   {eqMode === "antipsychotic_cpz"
                     ? ["haloperidol", "risperidone", "olanzapine", "quetiapine", "aripiprazole", "clozapine"].map((a) => (
                         <option key={a} value={a}>{a}</option>
@@ -354,8 +355,8 @@ export function CalculatorWorkbench({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-muted">Total daily mg</label>
-                <input type="number" step="0.25" value={eqMg} onChange={(e) => setEqMg(e.target.value)} className={inputClass} />
+                <label htmlFor="calc-eq-mg" className="mb-1 block text-xs text-muted">Total daily mg</label>
+                <input id="calc-eq-mg" type="number" step="0.25" value={eqMg} onChange={(e) => setEqMg(e.target.value)} className={inputClass} />
               </div>
             </div>
           )}

@@ -39,7 +39,7 @@
 - [x] Workspace notes editing, bookmarks CRUD, and admin users/roles + data-request processing UI
 - [ ] First real sign-up → onboarding → notes, end to end
 - [ ] Own email sender (Resend/Brevo) so non-team addresses get sign-up emails
-- [ ] Playwright end-to-end smoke tests in CI
+- [x] Playwright end-to-end smoke tests in CI
 - [ ] Final privacy notice (counsel review)
 
 ## M2 ICD + knowledge (in progress → core complete)

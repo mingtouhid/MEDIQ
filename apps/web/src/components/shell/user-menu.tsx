@@ -32,10 +32,10 @@ export function UserMenu({ name, email, preview }: { name: string; email: string
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
+        aria-label={initials ? `${initials} account menu` : "Account menu"}
         className="grid size-11 place-items-center rounded-full"
       >
-        <span className="grid size-9 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-strong">{initials || <UserRound className="size-4" />}</span>
+        <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-strong">{initials || <UserRound className="size-4" />}</span>
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-40 mt-2 w-72 rounded-xl border border-border bg-surface p-2 shadow-xl">

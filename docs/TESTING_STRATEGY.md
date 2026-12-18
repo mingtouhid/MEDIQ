@@ -26,19 +26,23 @@
   - **Rule:** Every new `public` table MUST add isolation assertions in `supabase/tests/` in the same PR.
 
 ### 1.3 End-to-End & Accessibility Tests (Playwright + `@axe-core/playwright`)
+- **Location:** `apps/web/e2e/*.spec.ts`, executed via `pnpm test:e2e` ([playwright.config.ts](../apps/web/playwright.config.ts)) in CI on every push/PR.
 - **Viewport & Theme Matrix (`CLAUDE.md` Rule 8):**
   - Widths: `390` px (mobile), `820` px (tablet), `1366` px (laptop), `1920` px (wide desktop).
   - Themes: `light` and `dark`.
-  - Gate: Zero `serious` or `critical` axe accessibility violations; no horizontal overflow; functional keyboard navigation & `Ctrl/Cmd+K`.
-- **Core E2E Journeys (Preview Mode + Local Supabase):**
-  - Landing -> Auth -> Onboarding -> Dashboard -> Notes/Bookmarks -> Settings -> ICD-11 Search & Entity -> Admin MFA Gate -> Sign-out cache clear -> Offline fallback.
+  - Gate: Zero `serious` or `critical` axe accessibility violations; no horizontal overflow; functional keyboard navigation (`Skip to content`, `Ctrl/Cmd+K`) & deterministic calculator flows.
+- **Preview CI + Opt-in Local Auth E2E:**
+  - CI runs against a production preview build (`NEXT_PUBLIC_MEDIQ_PREVIEW=1`) checking all responsive/accessibility routes, `/api/v1` preview contracts, security headers, `/admin` 404 gate, `Clear-Site-Data` sign-out hygiene, Serwist `/offline` fallback, and p75 `< 2.5 s` load latency.
+  - Full authenticated Supabase journeys (`auth-flow.spec.ts`) run locally on demand with `E2E_AUTH_ENABLED=1`.
 
 ### 1.4 Build, Bundle & Security Gates (CI)
 - `pnpm lint` (ESLint 9 + `eslint-config-next`)
 - `pnpm typecheck` (`next typegen && tsc --noEmit`)
-- `pnpm test` (`vitest`: 11 test files covering env, ICD, API response, nav, search, clinical AI, calculators/scales/pharma/SRS, sliding-window rate limiter, and M5 clinical/safety evaluation benchmark)
-- `pnpm test:db` (152 SQL isolation checks across `001`–`008` verifying RLS on all `public` tables and zero `SECURITY DEFINER` in `public`)
-- `pnpm test:backup` (full two-cluster Postgres 17 `pg_dump` -> clean `pg_restore` -> full `001`–`008` parity suite)
+- `pnpm test` (`vitest`: 15 test files covering env, ICD, API response & route contracts, nav, search, clinical AI, calculators/scales/pharma/SRS, sliding-window rate limiter, pathway editorial helpers, M5 clinical/safety evaluation benchmark, and the 450-scenario specialist dataset gate harness)
+- `pnpm eval:dataset` / `pnpm eval:ai` (CLI specialist-dataset gate validator and optional live-LLM benchmark runner)
+- `pnpm test:e2e` (Playwright + `@axe-core/playwright` 4×2 responsive/a11y matrix, user journeys, security headers, Serwist offline fallback, and p75 `< 2.5 s` check)
+- `pnpm test:db` (159 SQL isolation checks across `001`–`009` verifying RLS on all `public` tables, pathway editorial grants, and zero `SECURITY DEFINER` in `public`)
+- `pnpm test:backup` (full two-cluster Postgres 17 `pg_dump` -> clean `pg_restore` -> full `001`–`009` parity suite)
 - `pnpm build` (`next build && serwist build serwist.config.mjs`)
 - Client bundle grep ensuring zero `sb_secret_` or `service_role` tokens ship to `.next/static`.
 
